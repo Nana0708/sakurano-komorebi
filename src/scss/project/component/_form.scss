@@ -1,0 +1,630 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// フォーム共通パーツ（お問い合わせ・採用ページ共通）
+//
+// 横幅制御は各ページの p-〇〇__inner 側で行う想定のため、
+// カード自体には__innerを持たせず width: 100% で親に委ねる。
+//
+// お問い合わせページはContact Form 7（+ Multi-Step Module）化済みのため、
+// .c-form__fields より内側（各フィールド行・同意チェック・送信ボタン）は
+// CF7管理画面「フォーム」タブのテキストとして保持している（このテーマの
+// PHPファイルには存在しない）。CF7が自動生成するマークアップ
+// （.wpcf7-form-control-wrap / .wpcf7-list-item 等）に合わせて、
+// 一部のクラスはCF7側の要素に付け替えている（詳細は各セクションのコメント参照）。
+//
+// SP側の数値はFigma SP実測値（お問い合わせページ / node-id 138:12402）に基づく。
+//
+// レイアウト切り替えのブレイクポイントは、他コンポーネントと違いsp(768px)ではなく
+// tb(1023px)を使用している。理由：ラベル列を横並びで確保するPCレイアウトのまま
+// 769〜1023px幅に縮めると、ラベル列(300px/150px固定)に押されてinputが極端に
+// 狭くなってしまうため。tb以下は縦積みレイアウト（スケールしても崩れない）を
+// 適用し、実質PCの2カラムレイアウトは1024px以上でのみ使う。
+// ==========================================================================
+
+// --------------------------------------------------------------------------
+// c-form カード外枠
+// --------------------------------------------------------------------------
+.c-form {
+  &__card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: $form-card-pad-y $form-card-pad-x;
+    background-color: $bg-color;
+    border-radius: $form-card-radius;
+
+    @include mq(tb) {
+      padding: 48px 15px; // Figma実測（SP）
+      border-radius: 30px; // Figma実測（SP）
+    }
+
+    // CF7が[contact-form-7]の出力を<div class="wpcf7"><form class="wpcf7-form">…</form></div>
+    // で自動的に包むため、c-form__fields/c-form__submitを直接内包するのは
+    // カード自身ではなく.wpcf7-form。よってflexレイアウトはこちらに持たせる。
+    .wpcf7-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: $form-card-gap;
+      width: 100%;
+    }
+
+    // CF7未導入のページ（確認ページ等）はc-form__submitが直下の子要素のままなので、
+    // 上のgap: 48pxの仕組みが効かない。その場合だけ直接margin-topで補う。
+    // CF7導入後はc-form__submitが直下の子ではなくなるため、このルールは自動的に無効化される。
+    > .c-form__submit {
+      margin-top: $form-card-gap;
+    }
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $form-row-gap;
+    width: 100%;
+  }
+
+  &__submit {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+
+    // CF7が[submit]の直後に自動挿入する送信中スピナー。
+    // visibility:hiddenで常に24px+左右余白24pxぶんの幅を確保する仕様のため、
+    // 素のままだとボタンが中央から右にずれて見える。absolute化してレイアウトから外し、
+    // .c-form-submit__wrap（ボタンと同じ最大幅の実要素）を基準にその右外側へ重ねる。
+    .wpcf7-spinner {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      margin: 0 0 0 12px;
+      transform: translateY(-50%);
+    }
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-label ラベル（ラベル文言＋必須/任意バッジ）
+// c-form-field / c-form-address / c-form-radio-group から共通で使う
+// --------------------------------------------------------------------------
+.c-form-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 $form-label-width;
+  width: $form-label-width;
+
+  @include mq(tb) {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  &__text {
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-badge 必須/任意バッジ
+// --------------------------------------------------------------------------
+.c-form-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: $form-badge-radius;
+  font-family: $font-jp;
+  font-size: 1.2rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: $bg-color;
+  white-space: nowrap;
+
+  &--required {
+    background-color: $border-color;
+  }
+
+  &--optional {
+    background-color: $text-color-sub;
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-value 確認ページの値表示（.c-form-field / .c-form-address__row内で
+// input/textareaの代わりに使う。CF7の[multiform]タグは値をそのまま返すだけで
+// 余計なラッパーを出力しないため、このクラスは直接テキストに付けて使う想定）
+// --------------------------------------------------------------------------
+.c-form-value {
+  flex: 1 0 0;
+  min-width: 0;
+  font-family: $font-jp;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+  word-break: break-word;
+
+  @include mq(tb) {
+    flex: none;
+    width: 100%;
+  }
+
+  // ラジオ選択が「その他」等の場合に、自由記述の内容を値の下に添えて表示する
+  // （採用ページ確認画面：お問い合わせ内容でのみ使用。Figma上にこの状態のモックはないため
+  // 独自に追加。値と同じスタイルのまま、8pxの行間で区切って表示する）
+  // [multiform]タグの中身が空（=「その他」以外を選択）の場合は、空行を残さないよう非表示にする
+  &__detail {
+    display: block;
+    margin-top: 8px;
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-field テキスト入力欄（1行：ラベル＋input/textarea）
+// --------------------------------------------------------------------------
+.c-form-field {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+
+  @include mq(tb) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px; // Figma実測（SP）
+  }
+
+  // 「お名前」欄のみラベル-input間gapが8px（Figma実測）
+  &--tight {
+    @include mq(tb) {
+      gap: 8px;
+    }
+
+    // 確認ページの「お名前」の値表示のみ、SPでline-height: 1にする
+    .c-form-value {
+      @include mq(tb) {
+        line-height: 1;
+      }
+    }
+  }
+
+  // CF7は[text]等の実際のinput/textareaを<span class="wpcf7-form-control-wrap">で
+  // 包んで出力する。このwrapが本来input自身が担っていたflexアイテムの役割を引き継ぐ。
+  .wpcf7-form-control-wrap {
+    display: block;
+    flex: 1 0 0;
+    min-width: 0;
+    width: 100%;
+
+    @include mq(tb) {
+      flex: none;
+    }
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    height: $form-input-height;
+    padding-inline: 12px;
+    border: 1px solid $text-color-sub;
+    border-radius: $form-input-radius;
+    background-color: $bg-color;
+  }
+
+  &__textarea {
+    display: block;
+    width: 100%;
+    height: $form-textarea-height;
+    padding: 10px 12px;
+    border: 1px solid $text-color-sub;
+    border-radius: $form-input-radius;
+    background-color: $bg-color;
+    line-height: 1.5;
+    resize: vertical;
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-address 住所入力ブロック（郵便番号/都道府県/市区町村/番地・建物名）
+// --------------------------------------------------------------------------
+.c-form-address {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+
+  @include mq(tb) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px; // Figma実測（SP）
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 0 0;
+    min-width: 0;
+    width: 100%;
+
+    @include mq(tb) {
+      flex: none;
+    }
+  }
+
+  // SPでは「郵便番号」等の行もラベル→inputの縦積みに変わる
+  // （お問い合わせページのFigma実測に準拠。採用ページ側は別途要確認）
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+
+    @include mq(tb) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px; // Figma実測（SP・入力ページ）
+    }
+
+    // 確認ページ（.c-form-valueで値を表示する行）はSPのラベル-値間gapが4px（Figma実測）
+    &--value {
+      @include mq(tb) {
+        gap: 4px;
+      }
+    }
+  }
+
+  &__row-label {
+    flex: 0 0 150px;
+    width: 150px;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(tb) {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+  }
+
+  // c-form-field と同様、CF7のwrap spanがflexアイテムの役割を引き継ぐ
+  .wpcf7-form-control-wrap {
+    display: block;
+    flex: 1 0 0;
+    min-width: 0;
+    width: 100%;
+
+    @include mq(tb) {
+      flex: none;
+    }
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    height: $form-input-height;
+    padding-inline: 12px;
+    border: 1px solid $text-color-sub;
+    border-radius: $form-input-radius;
+    background-color: $bg-color;
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-radio-group ラジオボタン群（採用フォーム等で使用。任意で自由記述欄を追加できる）
+//
+// CF7の[radio]/[checkbox exclusive]タグは選択肢を <span class="wpcf7-form-control-wrap">
+// <span class="wpcf7-form-control wpcf7-radio ...">（class:オプションはここに付く）
+//   <span class="wpcf7-list-item"><label><input>...<span class="wpcf7-list-item-label">
+// で自動生成するため、旧来の独自クラス（__option/__input/__text）ではなく
+// CF7が出力する構造（.wpcf7-list-item / .wpcf7-list-item-label / input[type]）を
+// 直接セレクタにしてスタイルを当てている。
+//
+// CF7は[radio]タグを常に必須項目として扱う仕様のため、任意項目（性別）は
+// [checkbox exclusive]（type="checkbox"だがJSで単一選択に強制される）で実装している。
+// 見た目をラジオボタンと揃えるため、input[type="checkbox"]にもradio用のスタイルを当て、
+// appearance:noneでブラウザ標準の四角い外観だけを打ち消している。
+// --------------------------------------------------------------------------
+.c-form-radio-group {
+  display: flex;
+  align-items: center; // Figma実測：ラベルは選択肢ブロック全体に対して垂直中央揃え
+  gap: 32px;
+  width: 100%;
+
+  @include mq(tb) {
+    flex-direction: column;
+    gap: 16px; // Figma実測（SP）
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $form-radio-gap; // 選択肢と自由記述欄も同じ10pxの縦リズムで並ぶ（Figma実測）
+    flex: 1 0 0;
+    min-width: 0;
+    width: 100%;
+
+    @include mq(tb) {
+      flex: none;
+    }
+
+    // CF7が[radio]/[checkbox]/[textarea]タグ毎に自動生成するラッパー。
+    // 元のマークアップではこの位置に__options/__textareaが直接来ていたため、
+    // ラッパー自体はレイアウトに影響しないよう素通しにする。
+    .wpcf7-form-control-wrap {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  &__options {
+    display: flex;
+    gap: $form-radio-gap;
+
+    &--stack {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    &--inline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    // CF7デフォルトの margin: 0 0 0 1em を打ち消す。
+    // また、CF7デフォルトのdisplay:inline-blockのままだと、中のlabel（inline-flex）が
+    // インライン整形コンテキストの行ボックスとして扱われ、継承したline-heightぶんの
+    // 余白（strut）が加わってlabel自体の高さ(24px)より縦に大きくなってしまうため、
+    // display:flexに変更してstrutの影響を受けないようにしている。
+    .wpcf7-list-item {
+      display: flex;
+      margin: 0;
+
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+      }
+    }
+
+    .wpcf7-list-item-label {
+      font-family: $font-jp;
+      font-size: 1.6rem;
+      line-height: 1.5;
+      letter-spacing: 0.1em;
+      color: $text-color-sub;
+    }
+
+    input[type="radio"],
+    input[type="checkbox"] {
+      position: relative;
+      flex-shrink: 0;
+      width: $form-radio-size;
+      height: $form-radio-size;
+      border: 1px solid $text-color-sub;
+      border-radius: $radius-full;
+      background-color: $bg-color;
+
+      &:checked {
+        border-color: $primary-color;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 3px;
+          border-radius: $radius-full;
+          background-color: $primary-color;
+        }
+      }
+    }
+
+    input[type="checkbox"] {
+      appearance: none; // radioは標準で丸のため不要。checkboxのみ四角い標準外観を打ち消す
+    }
+  }
+
+  // お問い合わせ内容の自由記述欄（Figma実測どおり常時表示）
+  &__textarea-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  &__textarea {
+    width: 100%;
+    height: 100px;
+    padding: 10px 12px;
+    border: 1px solid $text-color-sub;
+    border-radius: $form-input-radius;
+    background-color: $bg-color;
+    line-height: 1.5;
+    resize: vertical;
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-agree 同意チェックボックス行
+//
+// [acceptance]タグ自体をこちらで用意した<div class="c-form-agree__cf7">で
+// 囲んで使う想定（CF7本体のmodules/acceptance.phpで確認済み：class:オプションは
+// ラッパーではなくチェックボックスのinput要素に直接付与される仕様のため、
+// ラッパー側に独自クラスを乗せたい場合は自前のdivで囲むのが確実）。
+//
+// <div class="c-form-agree__cf7">
+//   [acceptance agree]<span class="c-form-badge ... c-form-agree__badge">必須</span><span class="c-form-agree__text">...</span>[/acceptance]
+// </div>
+//
+// CF7が自動生成する実際の入れ子:
+// <div class="c-form-agree__cf7">
+//   <span class="wpcf7-form-control-wrap" data-name="agree">
+//     <span class="wpcf7-form-control wpcf7-acceptance ...">
+//       <span class="wpcf7-list-item">
+//         <label>
+//           <input type="checkbox">
+//           <span class="wpcf7-list-item-label">［タグ内に書いたバッジ+テキスト］</span>
+//         </label>
+//       </span>
+//     </span>
+//   </span>
+// </div>
+//
+// PC: チェックボックス → テキスト → バッジ の横一列
+// SP: チェックボックス（左）／バッジ→テキストの縦積み（右）に組み替わる
+//     （バッジとテキストの見た目の並びだけをorderで入れ替え、DOM順は変えない）
+// --------------------------------------------------------------------------
+.c-form-agree {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+
+  &__cf7 {
+    // CF7本体のデフォルトCSS（.wpcf7-list-item { margin: 0 0 0 1em; }）を打ち消す
+    .wpcf7-list-item {
+      margin: 0;
+      display: block;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      position: relative;
+      flex-shrink: 0;
+      appearance: none;
+      width: $form-check-size;
+      height: $form-check-size;
+      border: 1px solid $text-color-sub;
+      border-radius: $form-check-radius;
+      background-color: $bg-color;
+
+      &:checked {
+        border-color: $primary-color;
+        background-color: $primary-color;
+
+        &::after {
+          content: "";
+          position: absolute;
+          top: 45%;
+          left: 50%;
+          width: 4px;
+          height: 8px;
+          border: solid $bg-color;
+          border-width: 0 2px 2px 0;
+          transform: translate(-50%, -50%) rotate(45deg);
+        }
+      }
+    }
+
+    .wpcf7-list-item-label {
+      display: flex;
+      align-items: center;
+      // gap: 12px;
+
+      @include mq(tb) {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  }
+
+  &__badge {
+    order: 2; // PC: テキストの後ろ
+
+    @include mq(tb) {
+      order: 0; // SP: テキストより上
+    }
+  }
+
+  &__text {
+    order: 1; // PC: バッジの前
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(tb) {
+      order: 0; // SP: バッジの下（DOM順どおり）
+      margin-top: 12px;
+    }
+  }
+}
+
+// --------------------------------------------------------------------------
+// c-form-submit 送信ボタン（「内容確認」）
+//
+// CF7の[submit]タグは <input type="submit"> を出力する。<input>は仕様上
+// ::before/::afterの生成コンテンツを描画できない（Chromeを含む全ブラウザ共通の制限）ため、
+// 疑似要素でアイコンを重ねる手法は使えない。代わりに、ボタンと同じ最大幅を持つ
+// __wrap（実要素）でinputとアイコン用の別要素を包み、__wrap基準でアイコンを絶対配置する。
+//
+// 想定マークアップ（CF7「フォーム」タブ側）:
+// <div class="c-form__submit">
+//   <div class="c-form-submit__wrap">
+//     [submit "内容確認" class:c-form-submit__btn]
+//     <i class="fa-solid fa-chevron-right c-form-submit__icon" aria-hidden="true"></i>
+//   </div>
+// </div>
+// --------------------------------------------------------------------------
+.c-form-submit {
+  &__wrap {
+    position: relative;
+    width: 100%; // 320px付近でも$form-submit-widthを超えてはみ出さないよう可変に
+    max-width: $form-submit-width;
+    // ボタンの高さを明示。absolute化した__icon/spinnerが正しく計算されない環境でも
+    // wrapの高さが不用意に広がらないようにするための保険。
+    height: $form-submit-height;
+  }
+
+  &__btn {
+    display: block;
+    width: 100%;
+    height: $form-submit-height;
+    padding: 0 12px;
+    border: 2px solid $primary-color;
+    border-radius: $radius-full;
+    background-color: $bg-color;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: $form-submit-height; // 1行テキストを高さ方向中央に揃える
+    letter-spacing: 0.1em;
+    color: $primary-color;
+    text-align: center;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+
+    @include hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__icon {
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    font-size: 1.8rem;
+    line-height: 1;
+    color: $primary-color;
+    pointer-events: none; // クリックは下のinputへ通す
+  }
+}

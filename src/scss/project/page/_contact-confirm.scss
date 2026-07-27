@@ -1,0 +1,65 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// p-contact-confirm お問い合わせ確認ページ（パンくずより下のメイン部分）
+// ==========================================================================
+.p-contact-confirm {
+  margin-top: 120px; // Figma実測：page-heading下端からカード上端までの余白
+  padding-bottom: 120px; // Figma実測：カード下端からフッターまでの余白
+
+  @include mq(sp) {
+    margin-top: 60px; // Figma実測（SP）
+    padding-bottom: 80px; // Figma実測（SP）
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  &__form {
+    width: 100%;
+  }
+}
+
+// ==========================================================================
+// 送信ボタンの矢印アイコン位置の暫定対応（原因未特定）
+//
+// 【現状】このページの送信ボタンのアイコン（.c-form-submit__icon）が、
+// 本来の配置基準である.c-form-submit__wrap（position:relativeが正しく
+// 適用されているのをDevToolsで確認済み）ではなく、.c-form__cardが
+// offsetParent（絶対配置の基準）になってしまい、ボタンの外・上部に
+// アイコンが飛び出して表示される。
+//
+// 【調べたこと】
+// ・CF7「フォーム」タブの中身、DevTools上のDOM構造、実際に配信された
+// 　生のHTMLソースの3箇所を確認したが、いずれも.c-form-submit__wrapが
+// 　.c-form-submit__icon/送信ボタンを正しく囲んでおり、divの閉じ忘れ等の
+// 　HTML崩れは見つからなかった。
+// ・wpautopを無効化するfunctions.phpのフィルターは本番にも反映済みで、
+// 　wpautopによるタグの分断が原因ではないことも確認済み。
+// ・recruit-confirm側は同一のCSS・同一構造のマークアップで正しく表示されており、
+// 　このページ固有の問題と考えられる。
+//
+// 【暫定対応】
+// 原因（なぜwrapがcontaining blockとして機能しないか）は未特定のため、
+// transformでwrapに新しいcontaining blockを強制的に確立させ、
+// 念のためアイコン自体の位置も!importantで再宣言する形で対応する。
+// 他ページ（お問い合わせ入力・採用確認等）の.c-form-submit__iconには
+// 一切触れていないため、影響はこのページのみ。
+// ==========================================================================
+.p-contact-confirm {
+  .c-form-submit__wrap {
+    transform: translateZ(0); // containing blockを強制的に確立させる
+  }
+
+  .c-form-submit__icon {
+    position: absolute !important;
+    top: 50% !important;
+    right: 24px !important;
+    transform: translateY(-50%) !important;
+  }
+}

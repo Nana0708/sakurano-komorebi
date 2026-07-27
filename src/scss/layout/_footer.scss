@@ -1,187 +1,182 @@
 @use "../config/mixin" as *;
 @use "../config/variable" as *;
 
-.footer {
-    background: $whiteColor02;
+.l-footer {
+ padding-top: $space-lg + $space-xs;
+  background: linear-gradient(180deg, $bg-color 0%, $accent-color 100%);
+  text-align: center;
 
-    &__container {
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 60px 40px 30px;
+
+  &__inner {
+    width: 100%;
+    max-width: $content-width-xl + 51px;
+    margin: 0 auto;
+    padding-inline: 25.5px;
+  }
+
+  &__logo-link {
+    display: inline-block;
+    transition: opacity 0.3s ease;
+
+    @include hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__logo {
+    max-width: 240px;
+    width: 100%;
+    aspect-ratio: 240 / 71;
+    overflow: hidden;
+    @include mq("sp") {
+      max-width: 200px;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__nav {
+    margin-top: 30px;
+    @include mq("sp") {
+      margin-top: 30px;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+
+    @include mq(sp) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px $space-md;
+      text-align: left;
+    }
+
+    &--sub {
+      margin-top: 12px;
+      gap: $space-md $space-lg;
+      @include mq("sp") {
+        margin-top: 6px;
+      }
+
+      .l-footer__link {
+        font-size: 1.6rem;
+        line-height: 1.2;
+        letter-spacing: 0.1em;
         @include mq("sp") {
-          padding: 30px 15px 25px;
+          font-size: 1.2rem;
         }
+      }
 
+      @include mq(sp) {
+        gap: $space-md;
+      }
     }
-    &__layout-wrapper {
-        display: grid;
-     grid-template-columns: 0.4fr 1fr; 
-    gap: 39px 0px;
-    grid-template-areas:
-        "footer__logo footer__nav"
-        "footer__info-list";
-        @include mq("tb") {
-          display: block;
-        }
-
+  }
+  &__item {
+    padding-right: 30px;
+    @include mq("sp") {
+      padding-right: 0;
     }
-    &__logo {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        @include mq("tb") {
-        }
-        &-wrapper {
-            max-width: 168px;
-            width: 100%;
-            height: 29px;
-        }
+  }
+
+  &__link {
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    color: $primary-color;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    @include mq("sp") {
+        font-size: 1.4rem;
     }
-    
-    &__nav {
-        margin-left: auto;
-        @include mq("tb") {
-            order: 1;
 
-
-        }
-        
-        &-list {
-            @include flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            align-items: center;
-            @include mq("tb") {
-            display: block;
-
-            }
-        }
-        
-        &-item {
-            font-weight: bold;
-            line-height: 1;
-            @include mq("tb") {
-              margin-top: 8px;
-              &:nth-child(1) {
-                order: 1;
-            }
-            &:nth-child(2) {
-                order: 1;
-            }
-            &:nth-child(3) {
-                order: 1;
-            }
-            &:nth-child(4) {
-                order: 1;
-            }
-            &:nth-child(5) {
-                order: 2;
-            }
-            &:nth-child(6) {
-                order: 1;
-            }
-            }
-        }
-        
-        &-link {
-            display: inline-block;
-            transition: 0.3s;
-                @include hover {
-                    color: $primaryColor;
-
-                  }
-                  &:active {
-                    color: $primaryColor;
-                                    }
-
-        }
-    } 
-    &__info {
-        &-list {
-            order: 2;
-            margin-bottom: 30px;
-            font-size: 1.6rem;
-        }
-        
-        &-item {
-            margin-bottom: 12px;
-            line-height: 1.3;
-            letter-spacing: 0;
-            @include mq("tb") {
-            margin-top: 27px;
-            }
-        }
-        
-        &-address {
-            font-style: normal;
-            line-height: 1.3;
-            letter-spacing: 0;
-        }
+    @include hover {
+      opacity: 0.7;
     }
-    
-    &__sns {
-        @include flex;
-        gap: 19px;
-        justify-content: flex-end; // 右寄せ
-        margin-bottom: 40px;
+  }
+
+  &__copyright {
+    margin: $space-lg 0 0;
+    font-family: $font-jp;
+    font-size: 1.4rem;
+    color: $text-color-sub;
+    padding-bottom: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    @include mq("sp") {
+        letter-spacing: 0.1em;
+        padding-inline: 1px;
+      font-size: 1.2rem;
+      margin-top: 40px;
+    }
+    &-big {
+        display: inline-block;
+        vertical-align: middle;
+        font-size: 2.2rem;
         @include mq("sp") {
-          margin-top: 28px;
-        }
-        
-        &-link {
-            display: block;
-            transition: transform 0.3s;
-                transform: translateY(-3px);
-                @include hover {
-                    transform: translateY(-3px);
-                                  }
-                  &:active {
-                    transform: translateY(-3px);
-            }
-        }
-        
-        &-icon {
-            width: 50px;
-            height: 50px;
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            
-            &-img {
-                width: 24px;
-                height: 24px;
-                object-fit: contain;
-                position: relative;
-                z-index: 1;
-            }
-            
-            &::before {
-                content: "";
-                background: $whiteColor02;
-                width: 50px;
-                height: 50px;
-                border-radius: 50%;
-                box-shadow: 0px 3px 6px #00000029;
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                z-index: 0;
-            }
-        } 
-    }
-    
-    &__copyright {
-        text-align: center;
-        font-size: 12px;
-        color: $blackColor;
-        padding-top: 20px;
-        letter-spacing: 0.05em;
-        
-        small {
-            font-size: inherit;
+            font-size: 1.8rem;
         }
     }
+  }
 }
+
+// ==========================================================================
+// c-page-top ページトップボタン
+// ==========================================================================
+.c-page-top {
+  position: fixed;
+  right: $space-md;
+  bottom: $space-md;
+  z-index: $z-index-default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: $radius-full;
+  background-color: $bg-color;
+  color: $primary-color;
+  font-size: 3.6rem;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s, background-color 0.3s ease;
+
+  // Figma実測（sp-footer内 size-[48px], left-[312px]/top-[303px] → 右下から約15px）
+  @include mq(sp) {
+    right: 15px;
+    bottom: 15px;
+    width: 48px;
+    height: 48px;
+    font-size: 2.4rem;
+  }
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+
+    @include hover {
+      background-color: $accent-color;
+      transform: translateY(0) scale(1.08);
+    }
+  }
+}
+
+

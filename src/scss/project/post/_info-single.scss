@@ -1,0 +1,182 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// p-info-single お知らせ詳細
+// ==========================================================================
+.p-info-single {
+  margin-top: $space-2xl; // page-heading下端からの余白（一覧ページと同じFigma実測）
+  padding-bottom: $space-2xl;
+
+  @include mq(sp) {
+    margin-top: 54px;
+    padding-bottom: 79.5px;
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6.4rem; // content ↔ 戻るボタン
+    width: 100%;
+    padding: 3.2rem 3.2rem 6.4rem;
+    border-radius: 4rem;
+    background-color: $bg-color;
+
+    @include mq(sp) {
+      gap: 4.8rem;
+      padding: 3.2rem 1.5rem 6.4rem;
+    }
+  }
+
+  // 日付+タイトル と 本文 をまとめたラッパー（戻るボタンとは別の余白系統）
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    // gap: 3.2rem; // 見出しブロック ↔ 本文
+    width: 100%;
+
+  }
+
+  // 日付・タイトル
+  // ------------------------------------------
+  &__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+    width: 100%;
+    padding-bottom: 1.2rem;
+    border-bottom: 2px solid $text-color-sub;
+  }
+
+  &__date {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.2rem;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-jp;
+    font-weight: normal;
+    font-size: 3.2rem;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 2rem;
+    }
+  }
+
+  // 本文（SCFリピーター info_block 相当のブロックの繰り返し）
+  // ------------------------------------------
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 3.6rem;
+    width: 100%;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+  }
+
+  &__thumb {
+    max-width: 640px;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border-radius: 4rem;
+    margin-top: 32px;
+
+    @include mq(sp) {
+      border-radius: 2rem;
+      margin-top: 24px;
+    }
+  }
+
+  &__thumb-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: stretch;
+    gap: 1.2rem;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  &__heading-bar {
+    display: block;
+    flex-shrink: 0;
+    width: 4px;
+    border-radius: 2px;
+    background-color: $border-color;
+  }
+
+  &__heading-text {
+    margin: 0;
+    font-family: $font-jp;
+    font-weight: normal;
+    font-size: 1.6rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+  }
+
+  &__text {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+    width: 100%;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+  }
+
+  // お知らせ一覧へ戻るボタン（.c-btn を流用し、幅とアイコン位置のみ上書き）
+  // ------------------------------------------
+  &__back {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  &__back-btn {
+    width: 300px;
+
+    .c-btn__icon {
+      right: 24px;
+    }
+  }
+}

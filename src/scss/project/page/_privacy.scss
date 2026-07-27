@@ -1,2 +1,281 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+// ==========================================================================
+// p-privacy プライバシーポリシー
+// ==========================================================================
+.p-privacy {
+  padding-block: 80px;
+  @include mq("sp") {
+    padding-block: 62px;
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    width: 100%;
+    padding: 48px 36px;
+    background-color: $bg-color;
+    border-radius: 40px;
+
+    @include mq(sp) {
+      gap: 24px;
+      padding: 32px 15px;
+      border-radius: 30px;
+    }
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: stretch;
+    gap: $space-xs;
+    margin: 0;
+    padding: 11px 24px;
+    border: 1px solid $primary-color;
+    border-radius: 12px;
+    font-family: $font-jp;
+    font-weight: normal;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.6rem;
+    }
+
+    &--lg {
+      @include mq(sp) {
+        font-size: 2rem;
+      }
+    }
+
+    // 2行になる、またはフォントサイズが大きい見出しのみ、SPでline-heightを詰める
+    &--tight {
+      @include mq(sp) {
+        line-height: 1.2;
+      }
+    }
+  }
+
+  &__heading-bar {
+    flex-shrink: 0;
+    width: 4px;
+    border-radius: 1px;
+    background-color: $primary-color;
+  }
+
+  &__section-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__blocks {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    padding-inline: 12px;
+  }
+
+  &__block-heading {
+    display: flex;
+    align-items: stretch;
+    gap: $space-xs;
+    margin: 0;
+    font-family: $font-jp;
+    font-weight: normal;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+      padding-right: 10px;
+    }
+  }
+
+  &__block-bar {
+    flex-shrink: 0;
+    width: 4px;
+    border-radius: 1px;
+    background-color: #fff9cb;
+  }
+
+  &__groups {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+  }
+
+  &__group-label {
+    margin: 0;
+    font-family: $font-jp;
+    font-weight: normal;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+
+    &--section {
+      padding-inline: 12px;
+    }
+
+    // お問い合わせについての連絡先のみ、SPでも本文と同じ1.6remを保つ
+    &--contact {
+      @include mq(sp) {
+        font-size: 1.6rem;
+      }
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    margin: 0;
+    list-style: none;
+
+    &--tight {
+      gap: 4px;
+    }
+
+    &--section {
+      padding-inline: 12px;
+    }
+  }
+
+  &__list-item {
+    display: block;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+
+    &--indent2 {
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+
+    &--indent3 {
+      padding-left: 3em;
+      text-indent: -3em;
+    }
+
+    // PCは上のtext-indent/padding-leftのem指定（--indent2/--indent3）のままにする
+    // （PCでは折り返しが発生しないため実害はないが、念のため見た目は変更しない）。
+    // SPのみ、letter-spacingがあるとem指定の桁数計算とズレて2行目以降が数pxずれるため、
+    // 番号(&-num)と本文(&-text)をspanで分割してflexboxで揃える方式に切り替える。
+    &--indent2,
+    &--indent3 {
+      @include mq(sp) {
+        display: flex;
+        padding-left: 0;
+        text-indent: 0;
+      }
+    }
+
+    &-num {
+      @include mq(sp) {
+        flex-shrink: 0;
+      }
+    }
+
+    &-text {
+      @include mq(sp) {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+
+  &__note {
+    margin: 0;
+    text-align: right;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__tel {
+    color: inherit;
+    text-decoration: inherit;
+    pointer-events: none;
+
+    @include mq(sp) {
+      pointer-events: auto;
+    }
+
+    @include hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__tel-line,
+  &__tel-note {
+    @include mq(sp) {
+      display: block;
+    }
+  }
+}

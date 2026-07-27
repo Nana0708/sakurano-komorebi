@@ -1,2 +1,590 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+// ==========================================================================
+// p-recruit 採用ページ（パンくずより下のメイン部分）
+//
+// 「たいせつにしていること」「募集要項」「よくある質問」の3セクションを追加済み。
+// フォームカードの中身（.c-form-field等）は入力フォームの共通パーツを
+// そのまま流用。PHP化（CF7連携）はまだ行っていない。
+// ==========================================================================
+.p-recruit {
+  margin-top: 96px; // Figma実測：よくある質問セクション下端からフォームカードまでの余白
+  padding-bottom: 120px; // 暫定値
+
+  @include mq(sp) {
+    margin-top: 80px; // Figma実測（SP）
+    padding-bottom: 80px;
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  &__form {
+    width: 100%;
+  }
+}
+
+// ==========================================================================
+// p-recruit-welcome 「たいせつにしていること」セクション
+//
+// 画像＋テキストが交互に入れ替わる3枚のカード。カード幅の合計は1320pxで、
+// 他セクションの標準コンテナ幅（$container-width-narrow=1080px）とは異なる
+// このセクション固有の幅のため、変数化はせずページスコープで直接指定する。
+// ==========================================================================
+.p-recruit-welcome {
+  margin-top: 120px; // Figma実測：page-heading下端からこのセクションまでの余白
+
+  @include mq(tb) {
+    margin-top: 80px; // Figma実測（SP）
+  }
+
+  // このセクションのc-section-headingだけ、SPでのラベル-タイトル間gapが
+  // 18px（共通パーツのデフォルトは10px）
+  .c-section-heading__body {
+    @include mq(tb) {
+      gap: 18px;
+    }
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 30px;
+    max-width: 1320px + 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    margin: 64px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(tb) {
+      margin-top: 48px; // Figma実測（SP）
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 48px;
+    width: 100%;
+
+    @include mq(tb) {
+      flex-direction: column; // 画像が上・テキストが下の縦積みに変わる
+      align-items: center;
+      gap: 32px; // Figma実測（SP）
+    }
+
+    // 2枚目のカードは画像とテキストが左右反転する（PCのみ。SPは他と同じ縦積み）
+    &--reverse {
+      flex-direction: row-reverse;
+
+      @include mq(tb) {
+        flex-direction: column;
+      }
+    }
+  }
+
+  &__thumb {
+    position: relative;
+    flex-shrink: 0;
+    width: 480px;
+    max-width: 480px;
+    aspect-ratio: 480 / 320;
+    overflow: hidden;
+    border-radius: 40px;
+
+    @include mq(tb) {
+      width: 240px;
+      max-width: 240px;
+      border-radius: 20px; // Figma実測（SP）
+    }
+
+    // Figma実測：画像の上に白の半透明オーバーレイがかかっている
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  &__thumb-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1 0 0;
+    min-width: 0;
+
+    @include mq(tb) {
+      gap: 16px; // Figma実測（SP）
+      width: 100%; // 縦積みになるとflex:1 0 0では横幅が決まらないため
+    }
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    align-self: flex-start; // __bodyがflex-columnでalign-items:stretchのため、
+                             // 指定しないとborder-bottomが親の幅いっぱいに伸びてしまう
+    max-width: 100%; // 769px〜1023px付近で__bodyが縮んだ際に、見出しがはみ出さないように
+    gap: 10px;
+    margin: 0;
+    padding-right: 80px; // Figma実測：下線をテキストより長く見せる余白
+    padding-bottom: 12px;
+    border-bottom: 1px solid $primary-color;
+
+    @include mq(tb) {
+      padding-bottom: 8px; // Figma実測（SP）
+    }
+    @include mq("spsm") {
+      padding-right: 20px;
+    }
+
+    // 3枚目のカード（ワークライフバランス）だけFigma実測でSPのpadding-right/
+    // line-heightが他2枚と異なる
+    &--alt {
+      @include mq(tb) {
+        padding-right: 65px;
+        line-height: 1.5;
+      }
+      @include mq("spsm") {
+        padding-right: 20px;
+      }
+    }
+  }
+
+  &__heading-icon {
+    display: block;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+  }
+
+  &__heading-icon-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__heading-text {
+    min-width: 0;
+    font-family: $font-jp;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+    // white-space:nowrapにはせず、769px〜1023px付近で__bodyが縮んだ場合に
+    // 折り返せるようにしている（PC/SPの通常幅では1行に収まる想定）
+
+    @include mq(tb) {
+      font-size: 1.8rem; // Figma実測（SP）
+    }
+    @include mq("spsm") {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+
+    @include mq(tb) {
+      font-size: 1.4rem; // Figma実測（SP）
+    }
+
+    // 2枚目のカードの本文だけFigma実測でletter-spacingが3.2px（他は1.6px、
+    // SPも同比率で維持）
+    &--tracking-lg {
+      letter-spacing: 0.2em;
+    }
+  }
+}
+
+// ==========================================================================
+// p-recruit-detail 「募集要項」セクション（label + value のスペック表）
+//
+// letter-spacingはfont-sizeの0.2em相当で統一されている（18px→3.6px、
+// 16px→3.2px、14px→2.8px）。「賞与」「休日」の2行だけ本文が14pxになる
+// （他は16px）。いずれもFigma実測。
+// ==========================================================================
+.p-recruit-detail {
+  margin-top: 120px; // Figma実測：たいせつにしていることセクション下端からの余白
+
+  @include mq(sp) {
+    margin-top: 80px; // Figma実測（SP）
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__table {
+    margin: 64px 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 24px;
+    background-color: $bg-color;
+    border-radius: 40px;
+
+    @include mq(sp) {
+      margin-top: 48px; // Figma実測（SP）
+      border-radius: 30px; // Figma実測（SP）
+    }
+  }
+
+  &__row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+
+    // border-bottomだと行の高さがlabel/valueの中身より1px分大きくなってしまうため、
+    // レイアウトに影響しない絶対配置の疑似要素で区切り線を描画する
+    &::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      border-bottom: 1px dashed $primary-color;
+    }
+
+    @include mq(sp) {
+      flex-direction: column; // ラベル(バッジ)が上・内容が下の縦積みに変わる
+
+      &::after {
+        content: none;
+      }
+    }
+
+    &:last-child::after {
+      content: none;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 200px;
+    padding: 32px 0;
+    margin: 0;
+
+    @include mq(sp) {
+      width: 100%;
+      padding: 0; // SPは内容側のpadding-topが行間を兼ねるため
+    }
+  }
+
+  &__badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 30px;
+    border-radius: $radius-full;
+    background-color: $border-color;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $bg-color;
+  }
+
+  &__value {
+    display: flex;
+    align-items: center;
+    flex: 1 0 0;
+    min-width: 0;
+    padding: 32px 25px;
+    margin: 0;
+
+    @include mq(sp) {
+      padding: 24px 14px; // Figma実測（SP）
+    }
+
+    // 保険・手当・昇給・休暇・その他の5行だけFigma実測で上下paddingが39px（他は32px）。
+    // SPでは全行24px 15pxに揃うため、この上書きはPCのみで有効。
+    &--single {
+      padding: 39px 25px;
+
+      @include mq(sp) {
+        padding: 24px 14px;
+      }
+    }
+
+    // 「勤務時間」の行だけFigma実測でSPの左右paddingが12px（他は15px）
+    &--narrow {
+      @include mq(sp) {
+        padding-inline: 12px 11px;
+      }
+    }
+
+    // 「休日」「休暇」「その他」の行だけFigma実測でSPの上下paddingが個別の値になる
+    &--pb-32 {
+      @include mq(sp) {
+        padding-block: 32px;
+      }
+    }
+
+    &--pb-23 {
+      @include mq(sp) {
+        padding-block: 23px;
+      }
+    }
+
+    &--pb-11 {
+      @include mq(sp) {
+        padding-block: 11px;
+      }
+    }
+  }
+
+  &__text {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+    // 「賞与」「休日」の本文はFigma実測で14px（PC・SPとも変化なし）
+    &--sm {
+      font-size: 1.4rem;
+      display: block;
+      letter-spacing: 0.2em;
+    }
+
+    // 保険・手当・昇給・休暇・その他の5行（1行で収まる項目）はFigma実測でline-height:1
+    &--single {
+      line-height: 1;
+      @include mq("sp") {
+        line-height: 1.5;
+      }
+    }
+
+    // 勤務地(本文)・応募資格・処遇・昇給はFigma実測でSPのみ16px→14pxに縮小
+    // （勤務時間・保険・手当・休暇・その他は16pxのまま変化なし）
+    &--sp-sm {
+      @include mq(sp) {
+        font-size: 1.4rem;
+      }
+    }
+
+    // 「勤務地」の補足文のみFigma実測でPC14px→SP12pxに変化する
+    // （賞与・休日の--smはPC・SPとも14pxのまま変化しないため、別の修飾子として分離）
+    &--note {
+      font-size: 1.4rem;
+      display: block;
+      letter-spacing: 0.2em;
+
+      @include mq(sp) {
+        font-size: 1.2rem;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// p-recruit-faq 「よくある質問」セクション
+//
+// アコーディオン自体（.faq）は複数ページでの再利用を想定した共通パーツとして
+// component/_faq.scssに実装済み。ここではセクションの余白・横幅制御のみ。
+// ==========================================================================
+.p-recruit-faq {
+  margin-top: 122px; // Figma実測：募集要項セクション下端からの余白
+
+  @include mq(sp) {
+    margin-top: 80px; // Figma実測（SP）
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__list {
+    margin-top: 64px; // Figma実測：見出しからリストまでの余白（PC・SPとも変化なし）
+  }
+
+  // このセクションのc-section-headingだけはFigma実測でPC・SPで大きさが変化しないため、
+  // 共通パーツ（_common.scss）側のSP縮小を打ち消す
+  .c-section-heading {
+    &__icon {
+      @include mq(sp) {
+        width: 108px;
+        height: 108px;
+      }
+
+      &--image img {
+        @include mq(sp) {
+          width: 72px;
+          height: 72px;
+        }
+      }
+    }
+
+    &__title {
+      @include mq(sp) {
+        font-size: 2.4rem;
+      }
+    }
+  }
+
+  // 769px〜1023px付近でQ文の折り返しが崩れていたため、このセクションだけ
+  // 共通パーツ（.faq）のSP用スタイルをtb(1023px)から早めに適用する。
+  // 値は共通パーツのmq(sp)/mq(spsm)と完全に同じにしているため、
+  // 1440px（PC）・375px（SP）の見た目は変わらない。
+  .faq {
+    &__item {
+      @include mq(tb) {
+        padding: 18px 30px;
+      }
+    }
+
+    &__question-text {
+      @include mq(tb) {
+        font-size: 1.6rem;
+        line-height: 1.5;
+        padding-right: 16px;
+      }
+
+      @include mq(spsm) {
+        font-size: 1.4rem;
+      }
+    }
+
+    &__answer-inner {
+      @include mq(tb) {
+        margin-top: 24px;
+        padding: 8px 0;
+      }
+    }
+
+    &__answer-text {
+      @include mq(tb) {
+        font-size: 1.4rem;
+      }
+
+      @include mq(spsm) {
+        font-size: 1.2rem;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// フォーム部分のSP上書き
+//
+// _form.scss は入力ページ（お問い合わせ/採用共通）の標準値だが、
+// 採用ページSP版はFigma実測で以下の値が共通パーツと異なるため、
+// ページスコープで上書きする（共通パーツ自体は変更しない）。
+// ・カードのpadding：32px（共通は48px）
+// ・ラベル→入力欄のgap：全項目16px均一（共通は12px、お名前だけ8pxの例外あり）
+// ・住所の子ラベル（郵便番号等）：SPでも横並びのまま（共通はSPで縦積みになる）
+// ・同意チェックボックスのバッジ/テキスト表示順：SPではテキストが上・バッジが下
+//   （お問い合わせページはバッジが上・テキストが下で、ここだけデザインが逆）
+// ==========================================================================
+.p-recruit {
+  .c-form__card {
+    @include mq(tb) {
+      padding: 32px 15px; // Figma実測（採用ページSP）
+    }
+  }
+
+  .c-form-field {
+    @include mq(tb) {
+      gap: 16px; // Figma実測（採用ページSP）
+    }
+  }
+
+  .c-form-address {
+    @include mq(tb) {
+      gap: 16px; // Figma実測（採用ページSP）
+    }
+
+    &__row {
+      @include mq(tb) {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px; // Figma実測（採用ページSP）：PCと同値のまま
+      }
+    }
+
+    &__row-label {
+      @include mq(tb) {
+        flex: 0 0 150px;
+        width: 150px;
+      }
+    }
+
+    // 共通パーツ側はSPで縦積みになる前提で.wpcf7-form-control-wrapをflex:noneに
+    // しているが、採用ページは上記のとおり横並びを維持するため、PCと同じ
+    // flex:1 0 0（残り幅いっぱいに広がる）に戻す。これがないとwidth:100%が
+    // ラベル150pxの隣で二重に効いてしまい、入力欄が右にはみ出す。
+    .wpcf7-form-control-wrap {
+      @include mq(tb) {
+        flex: 1 0 0;
+        min-width: 0;
+        width: 100%;
+      }
+    }
+  }
+
+  .c-form-agree {
+    &__badge {
+      @include mq(tb) {
+        order: 1; // SP: テキストの下
+        margin-top: 12px; // Figma実測（採用ページSP）
+      }
+    }
+
+    &__text {
+      @include mq(tb) {
+        order: 0; // SP: バッジより上
+        margin-top: 0;
+      }
+    }
+  }
+}

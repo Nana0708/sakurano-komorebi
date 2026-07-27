@@ -1,0 +1,674 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// c-page-heading（共通コンポーネント）の上書き：このページのラベルは
+// 「Introduction」のような英字ラベルではなく「園の種類　園名」という日本語文言が入るため、
+// 英字ラベル用のfont-en/太字ではなく日本語フォント・通常ウェイトにする。
+// 他ページのc-page-heading__label（英字ラベル）には影響しないようbodyクラスでスコープする。
+// ==========================================================================
+.single-nurseries .c-page-heading__label {
+  font-family: $font-jp;
+  font-weight: normal;
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+}
+
+// パンくず最下層（園名）も短い文言のため折り返させない（archive-nurseriesと同じ考え方）
+.single-nurseries .c-page-heading__breadcrumb-item:last-child {
+  @include mq(sp) {
+    width: auto;
+    white-space: nowrap;
+  }
+}
+
+// ==========================================================================
+// p-nurseries-single 保育園詳細ページ
+// ==========================================================================
+.p-nurseries-single {
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  // ==========================================================================
+  // 立地紹介（Hero）
+  // ==========================================================================
+  &__hero {
+    padding-top: 80px;
+
+    @include mq(sp) {
+      padding-top: 60px;
+    }
+  }
+
+  &__hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+
+    @include mq(sp) {
+      gap: 24px;
+    }
+  }
+
+  &__hero-thumb {
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 800 / 450;
+    overflow: hidden;
+    border-radius: 40px;
+
+    @include mq(sp) {
+      border-radius: 20px;
+    }
+  }
+
+  &__hero-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__hero-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    color: $primary-color;
+
+    @include mq(sp) {
+      gap: 12px;
+    }
+  }
+
+  &__hero-title {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+
+    @include mq(sp) {
+      font-size: 1.8rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__hero-text {
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 2;
+    letter-spacing: 0.2em;
+
+    p {
+      margin: 0;
+    }
+
+    @include mq(sp) {
+      font-size: 1.6rem;
+      text-align: left;
+    }
+  }
+
+  // ==========================================================================
+  // 園の様子（Inside）：ドット柄背景＋上下点線は_t-newsletter.scssと同じ手法
+  // ==========================================================================
+  &__gallery {
+    position: relative;
+    margin-top: 174px;
+    padding-top: $space-2xl; // 120px。子の負のmargin-topが親の外側に相殺されるのを防ぐために必要
+    padding-bottom: 120px;
+    background-image: url("../src/img/common/pink-bg.svg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: repeating-linear-gradient(to right, $border-color 0 7px, transparent 4px 12px);
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      bottom: 0;
+    }
+
+    // アイコンが上の点線の中央にかぶるように引き上げる（_t-newsletter.scssと同じ計算式）
+    // padding-topぶん押し下げてからアイコン108pxの半分=54px押し上げる
+    .c-section-heading {
+      margin-top: calc(-#{$space-2xl} - 54px);
+
+      // SPはc-section-heading自体のアイコンが80pxになる（半分=40px）ため引き上げ量も変わる
+      @include mq(sp) {
+        margin-top: calc(-#{$space-2xl} - 40px);
+      }
+    }
+
+    @include mq(sp) {
+      margin-top: 120px;
+      padding-bottom: 80px;
+    }
+  }
+
+  // Swiperの基本構造（swiper/swiper-wrapper/swiper-slide）に合わせたスタイル。
+  &__slider {
+    margin-top: 66px;
+    overflow: hidden;
+
+    @include mq(sp) {
+      margin-top: 22px;
+    }
+  }
+
+  &__slider-list {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    // Swiperの既定イージング（緩急がつくカーブ）だと自動再生の切り替わりで
+    // 一瞬止まって見えるため、等速に固定して途切れず流れ続けるようにする
+    &.swiper-wrapper {
+      transition-timing-function: linear !important;
+    }
+  }
+
+  &__slider-item {
+    flex: 0 0 240px;
+    width: 240px;
+
+    @include mq(sp) {
+      flex: 0 0 120px;
+      width: 120px;
+    }
+  }
+
+  &__slider-thumb {
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 240 / 160;
+    overflow: hidden;
+    border-radius: 20px;
+
+    @include mq(sp) {
+      max-width: 120px;
+      border-radius: 12px;
+    }
+  }
+
+  &__slider-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // ==========================================================================
+  // 園長からのメッセージ（Message）
+  // ==========================================================================
+  &__message {
+    margin-top: 120px;
+
+    @include mq(sp) {
+      margin-top: 80px;
+    }
+  }
+
+  &__message-inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: 800px + 30px;
+  }
+
+  &__message-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    margin-top: 64px;
+
+    @include mq(sp) {
+      flex-direction: column;
+      align-items: center;
+      margin-top: 48px;
+    }
+  }
+
+  &__message-thumb {
+    flex: 0 0 300px;
+    width: 300px;
+    aspect-ratio: 300 / 400;
+    overflow: hidden;
+    border-radius: 20px;
+
+    @include mq(sp) {
+      // flex-direction:columnではflex-basisが高さに効くため、widthとaspect-ratioで
+      // サイズを決められるようflex-basisはautoにする
+      flex: 0 0 auto;
+      width: 200px;
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  &__message-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__message-text {
+    flex: 1 1 0;
+    min-width: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  // ==========================================================================
+  // 園の概要（About Nursery）
+  // ラベル列(dt)200px／値列(dd)可変幅、行間は点線ボーダー(#55000c)で区切る
+  // ==========================================================================
+  &__overview {
+    margin-top: 120px;
+
+    @include mq(sp) {
+      margin-top: 80px;
+    }
+  }
+
+  &__overview-list {
+    margin: 64px 0 0;
+  }
+
+  &__overview-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px dashed $primary-color;
+
+    @include mq(sp) {
+      flex-direction: column;
+      // 縦積みだと行と行の間の点線がラベルの真上に来て不要な区切り線に見えるため、SPでは非表示にする
+      border-bottom: none;
+    }
+  }
+
+  &__overview-label {
+    display: flex;
+    flex: 0 0 200px;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    background-color: $bg-color;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+    text-align: center;
+
+    // PCはラベル列(dt)200px固定の横並び、SPはラベルが上段・全幅の縦積みになる
+    @include mq(sp) {
+      flex: 1 1 auto;
+      width: 100%;
+      padding-block: 17px;
+      font-size: 1.6rem;
+    }
+  }
+
+  &__overview-value {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 28px 25px;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      // 複数行になる項目（対象・入園日・開園日・保育時間・定員・職員）の実測値
+      padding: 24px 12px;
+      font-size: 1.4rem;
+      gap: 0;
+    }
+
+    // TEL/FAX欄のみ数字の見やすさのため1.6remを維持する
+    &--tel {
+      @include mq(sp) {
+        font-size: 1.6rem;
+      }
+    }
+
+    // 所在地・TEL/FAXは1行だけの短いテキストのため、ボックス自体が低く padding も小さい
+    &--compact {
+      @include mq(sp) {
+        padding: 18px 12px;
+      }
+    }
+  }
+
+  // <address>タグ自体のブラウザ標準スタイル（斜体）を打ち消し、見た目を通常テキストと揃える
+  &__overview-address {
+    font-style: normal;
+  }
+
+  // TELリンクは見た目を通常テキストと同一に保ちつつ、SPのみ発信可能にする
+  &__overview-tel-link {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: none;
+    pointer-events: none;
+
+    @include mq(sp) {
+      pointer-events: auto;
+    }
+  }
+
+  &__overview-note {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+      // 直前の要素（曜日表・定員/職員カラムなど）との間にすき間を作る
+      margin-top: 12px;
+    }
+
+    &--sm {
+      font-size: 1.4rem;
+
+      @include mq(sp) {
+        font-size: 1.2rem;
+      }
+    }
+  }
+
+  // 開園日：曜日×開園可否
+  &__week {
+    display: flex;
+    gap: 8px;
+
+    // SPは1文字だけの列になるため、7列を321px幅いっぱいに収めるgap値になる（Figma実測）
+    @include mq(sp) {
+      justify-content: space-between;
+    }
+  }
+
+  &__week-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    p {
+      margin: 0;
+      font-family: $font-jp;
+      font-size: 1.6rem;
+      line-height: 1;
+      letter-spacing: 0.2em;
+      color: $primary-color;
+    }
+  }
+
+  // 保育時間：認定区分ごとの罫線テーブル
+  &__hours {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &__hours-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__hours-heading {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__hours-table {
+    border-collapse: collapse;
+    width: 600px;
+
+    @include mq(sp) {
+      // PCは600px固定だが、320px幅の端末でもはみ出さないよう可変幅にする
+      width: 100%;
+    }
+
+    th,
+    td {
+      border: 1px solid $primary-color;
+      font-family: $font-jp;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      letter-spacing: 0.2em;
+      color: $primary-color;
+      font-weight: normal;
+
+      @include mq(sp) {
+        font-size: 1.4rem;
+      }
+    }
+
+    th {
+      width: 150px;
+      padding-block: 16px;
+      background-color: $bg-color;
+      text-align: center;
+
+      @include mq(sp) {
+        width: 140px;
+      }
+    }
+
+    td {
+      width: 450px;
+      padding: 16px 20px;
+      text-align: left;
+
+      @include mq(sp) {
+        width: auto;
+      }
+    }
+  }
+
+  // 定員・職員：バッジ＋人数カラム
+  &__capacity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+
+    @include mq(sp) {
+      gap: 4px;
+      // .overview-valueの左右padding(12px)ぶんを打ち消して横幅を広く使う
+      // ※これでも320px幅ギリギリでは収まりきらないことがあるため、
+      //   .capacity-colsのflex-wrapは安全策として残す
+      width: calc(100% + 24px);
+      margin-inline: -12px;
+    }
+  }
+
+  &__capacity-badge {
+    flex: 0 0 100px;
+    width: 100px;
+    padding-block: 12px;
+    background-color: $accent-color-sub;
+    text-align: center;
+
+    @include mq(sp) {
+      // 「13名以上」など文字数が多い場合でも折り返さず自然に幅が伸びるよう、
+      // 固定幅ではなくmin-widthにする（「51名」など短い文字は75px程度に収まる）
+      flex: 0 1 auto;
+      width: auto;
+      min-width: 75px;
+      padding-inline: 4px;
+    }
+
+    p {
+      margin: 0;
+      font-family: $font-jp;
+      font-size: 1.6rem;
+      line-height: 1.2;
+      letter-spacing: 0.2em;
+      color: $primary-color;
+
+      @include mq(sp) {
+        font-size: 1.4rem;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  &__capacity-cols {
+    display: flex;
+    flex: 1 1 0;
+    gap: 16px;
+    min-width: 0;
+
+    @include mq(sp) {
+      gap: 8px;
+      // 320px付近だと5カラムがバッジ分の残り幅に収まりきらないため折り返して崩れを防ぐ
+      flex-wrap: wrap;
+    }
+  }
+
+  &__capacity-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+
+    p {
+      margin: 0;
+      font-family: $font-jp;
+      font-size: 1.6rem;
+      line-height: 1;
+      color: $primary-color;
+
+      @include mq(sp) {
+        font-size: 1.4rem;
+      }
+    }
+  }
+
+  // ==========================================================================
+  // こもれびだより（Letter）：ドット柄背景＋上下点線はgalleryと同じ手法
+  // カード(.c-letter-card)・ボタン(.c-btn)は共通コンポーネントをそのまま使用
+  // ==========================================================================
+  &__letter {
+    position: relative;
+    margin-top: 174px;
+    padding-top: $space-2xl; // 120px。子の負のmargin-topが親の外側に相殺されるのを防ぐために必要
+    padding-bottom: 80px;
+    background-image: url("../src/img/common/pink-bg.svg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: repeating-linear-gradient(to right, $border-color 0 7px, transparent 4px 12px);
+    }
+
+    &::before {
+      top: 0;
+    }
+
+    &::after {
+      bottom: 0;
+    }
+
+    // アイコンが上の点線の中央にかぶるように引き上げる（gallery/messageと同じ計算式）
+    .c-section-heading {
+      margin-top: calc(-#{$space-2xl} - 54px);
+
+      // SPはc-section-heading自体のアイコンが80pxになる（半分=40px）ため引き上げ量も変わる
+      @include mq(sp) {
+        margin-top: calc(-#{$space-2xl} - 40px);
+      }
+    }
+
+    @include mq(sp) {
+      margin-top: 154px;
+      padding-bottom: 60px;
+    }
+  }
+
+  &__letter-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 51px;
+    margin: 42px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(sp) {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      margin-top: 88px;
+    }
+  }
+
+  &__letter-btn {
+    display: flex;
+    justify-content: center;
+    margin-top: 62px;
+
+    @include mq(sp) {
+      margin-top: 48px;
+    }
+  }
+}

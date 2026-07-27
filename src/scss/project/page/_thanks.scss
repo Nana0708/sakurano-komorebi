@@ -1,0 +1,59 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// p-thanks-heading 送信完了ページのpage-heading呼び出しラッパー
+// c-page-heading__titleは全ページ共通のため、直接変更せずこのページだけに
+// スコープしたセレクタでline-heightを上書きする。
+// ==========================================================================
+.p-thanks-heading {
+  .c-page-heading__title {
+    @include mq(sp) {
+      line-height: 1.5;
+    }
+  }
+}
+
+// ==========================================================================
+// p-thanks 送信完了ページ（パンくずより下のメイン部分）
+// お問い合わせ・採用共通の完了ページ。
+// ==========================================================================
+.p-thanks {
+  margin-top: 80px; // Figma実測：page-heading下端から本文までの余白
+  padding-bottom: 80px; // Figma実測：ボタンからフッターまでの余白
+
+  @include mq(sp) {
+    margin-top: 60px; // Figma実測（SP）
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 120px; // Figma実測：本文からボタンまでの余白
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+
+    @include mq(sp) {
+      gap: 80px; // Figma実測（SP）
+    }
+  }
+
+  &__message {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 2rem;
+    line-height: normal;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+    text-align: center;
+
+    @include mq(sp) {
+      font-size: 1.6rem; // Figma実測（SP）
+      line-height: 1.5; // Figma実測（SP）
+      text-align: left;
+    }
+  }
+}

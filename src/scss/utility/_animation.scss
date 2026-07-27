@@ -1,2 +1,50 @@
-@use "../../config/mixin" as *;
-@use "../../config/variable" as *;
+// ==========================================================================
+// u-fade-in-up スクロールで画面内に入ったら下から浮き上がるようにフェードインする
+// 発火・stagger(表示順の遅延)の制御は src/js/animation.js が担当する
+// ==========================================================================
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition-delay: var(--fade-in-delay, 0s);
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+// ==========================================================================
+// u-load-fade-in ページ読み込み時に一度だけ、下から順番にふわっと表示する
+// （スクロール連動ではなくDOMContentLoaded起点。パンくずリスト等、常に画面内に
+// 表示されていてスクロールで入ってくることがない要素向け）
+// transformを使うと絶対配置の基準に使われているケースと競合しうるため、
+// margin-topで「下から」を表現する（src/js/animation.jsが発火・stagger制御を担当）
+// ==========================================================================
+.load-fade-in {
+  opacity: 0;
+  margin-top: 24px;
+  transition: opacity 0.6s ease, margin-top 0.6s ease;
+  transition-delay: var(--load-fade-delay, 0s);
+
+  &.is-visible {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-fade-in {
+    opacity: 1;
+    margin-top: 0;
+    transition: none;
+  }
+}

@@ -1,2 +1,57 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+.t-about {
+  .c-section-heading__body {
+    gap: 8px;
+    @include mq("sp") {
+      gap: 9px;
+    }
+  }
+  .c-section-heading__title {
+    @include mq("sp") {
+      font-size: 1.8rem;
+    }
+  }
+  padding-top: $space-2xl;
+
+  @include mq(sp) {
+    padding-top: 88PX;
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    max-width: $content-width-xl + 65px;
+    padding-inline: 32.5px;
+    text-align: center;
+  }
+
+  &__lead {
+    margin: 64px 0 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    letter-spacing: 0.2em;
+    line-height: 2;
+    color: $text-color;
+
+    @include mq(sp) {
+      margin-top: 48px;
+      font-size: 1.4rem;
+    }
+  }
+
+  &__text {
+    margin: $space-sm 0 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    letter-spacing: 0.2em;
+    line-height: 2;
+    color: $text-color;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+      margin-top: 31px;
+    }
+  }
+}

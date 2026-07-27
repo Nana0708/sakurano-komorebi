@@ -1,2 +1,130 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+.t-news-letter {
+  .c-btn {
+     @include mq(sp) {
+      width: 100%;
+      max-width: 200px;
+      height: 50px;
+    }
+    &__icon {
+      @include mq("sp") {
+        right: 10px;
+      }
+    }
+    &__text {
+      @include mq("sp") {
+        font-size: 1.6rem;
+      }
+  }
+  }
+  .c-letter-card {
+    &__thumb {
+      @include mq("tb") {
+        height: 162px;
+      }
+      @include mq("sp") {
+        height: 135px;
+      }
+    }
+  }
+  .c-section-heading__icon {
+    @include mq("tb") {
+      width: 80px;
+      height: 80px;
+    }
+
+    &::before {
+      width: 80px;
+      height: 80px;
+      @include mq("tb") {
+        width: 59px;
+        height: 59px;
+      }
+    }
+  }
+position: relative;
+padding-block: $space-2xl;
+background-image: url("../src/img/common/pink-bg.svg");
+background-repeat: no-repeat;
+background-size: cover;
+// 上下の点線を border ではなく擬似要素の repeating-linear-gradient で表現
+&::before,
+&::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(to right, $border-color 0 7px, transparent 4px 12px);
+}
+
+&::before {
+  top: 0;
+}
+
+&::after {
+  bottom: 0;
+}
+
+@include mq(tb) {
+    background-image: url("../src/img/common/sp-pink-bg.svg");
+    padding-top: 60px;
+    padding-bottom: 82px;
+
+    &::before,
+    &::after {
+      background: repeating-linear-gradient(to right, #FFC9DE 0 7px, transparent 4px 12px);
+    }
+  }
+
+  &__inner {
+    width: 100%;
+    max-width: 1064px + 75px;
+    margin: 0 auto;
+    padding-inline: 37.5px;
+
+    // c-section-headingのアイコンが上の点線の真ん中にかぶるように引き上げる
+    > .c-section-heading {
+      margin-top: calc(-#{$space-2xl} - 54px);
+
+      @include mq(tb) {
+        margin-top: calc(-#{$space-xl} - 40px);
+      }
+    }
+
+    @include mq(tb) {
+      padding-inline: $space-lg;
+    }
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 51px;
+    margin: 42px 0 0;
+    padding: 0;
+    list-style: none;
+
+    @include mq(tb) {
+      grid-template-columns: 1fr;
+      // 1列になった際、コンテナ幅がそのままカード幅になり画像(高さ135px固定)が
+      // 横に伸びきって不自然になるのを防ぐため、カード幅の上限を設けて中央寄せにする
+      max-width: 400px;
+      margin-inline: auto;
+      gap: $space-md;
+      margin-top: 62px;
+    }
+  }
+
+  &__btn {
+    display: flex;
+    justify-content: center;
+    margin-top: 62px;
+
+    @include mq(tb) {
+      margin-top: 44px;
+    }
+  }
+}

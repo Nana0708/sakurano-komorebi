@@ -1,0 +1,54 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// p-recruit-confirm 採用情報確認ページ（パンくずより下のメイン部分）
+// ==========================================================================
+.p-recruit-confirm {
+  margin-top: 120px; // Figma実測：page-heading下端からカード上端までの余白
+  padding-bottom: 120px; // Figma実測：カード下端からフッターまでの余白
+
+  @include mq(sp) {
+    margin-top: 60px; // Figma実測は27pxだが、指示により60pxを採用
+    padding-bottom: 80px; // Figma実測（SP）
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+  }
+
+  &__form {
+    width: 100%;
+  }
+}
+
+// ==========================================================================
+// フォーム部分のSP上書き
+//
+// _form.scss の共通パーツはSPでtb(1023px)ブレイクポイントを使用しており、
+// カードpadding・ラベル→値のgapはこのページ固有の実測値に差し替える。
+// 住所ブロック（郵便番号等）は共通パーツのデフォルト挙動（SPで縦積み）が
+// そのままFigmaと一致するため、採用ページ入力画面のような上書きは不要。
+// ==========================================================================
+.p-recruit-confirm {
+  .c-form__card {
+    @include mq(tb) {
+      padding: 64px 15px; // Figma実測（採用確認ページSP）：共通は48px
+    }
+  }
+
+  .c-form-field {
+    @include mq(tb) {
+      gap: 8px; // Figma実測（採用確認ページSP）：共通は12px
+    }
+  }
+
+  .c-form-address {
+    @include mq(tb) {
+      gap: 8px; // Figma実測（採用確認ページSP）：共通は12px
+    }
+  }
+}

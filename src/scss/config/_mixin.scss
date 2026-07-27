@@ -1,14 +1,15 @@
 @use "sass:map";
-// ブレイクポイント
+
 $bp: (
-  spSm:"screen and (max-width: 360px)",
-  spXs:"screen and (max-width: 480px)",
+  pc: "screen and (min-width: 1024px)",
+  tb: "screen and (max-width: 1023px)",
+  nav: "screen and (max-width: 1200px)", // header: ハンバbureーガーメニューへの切り替え専用
   sp: "screen and (max-width: 768px)",
-  tb: "screen and (max-width: 1024px)",
-  spUp: "screen and (min-width: 769px)",
+  "576": "screen and (max-width: 576px)",
+  spmd: "screen and (max-width: 375px)",
+  spsm: "screen and (max-width: 365px)"
 );
 
-// メディアクエリ
 @mixin mq($breakpoint) {
   @media #{map.get($bp, $breakpoint)} {
     @content;
@@ -34,19 +35,6 @@ $bp: (
   flex-wrap: $wrap;
   justify-content: $jc;
   align-items: $ai;
-}
-// 呼び出し方
-// .b {
-//     @include flex(space-between, center, row);
-//     }
-
-@mixin btn {
-    font-size: 16px;
-    font-weight: bold;
-    display: inline-block;
-    padding: 13px 30px;
-    border-radius:50vh ;
-
 }
 
 

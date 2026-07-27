@@ -1,2 +1,51 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+// ==========================================================================
+// p-not-found 404ページ本文（page-heading〜サイトマップの間の案内文）
+// ==========================================================================
+.p-not-found {
+  margin-top: 120px; // Figma実測：page-heading下端から本文上端までの余白
+  margin-bottom: 174px; // Figma実測：本文下端からcontainer(サイトマップ)上端までの余白
+                         // ※p-sitemap側のmargin-top:134pxとの margin 相殺（大きい方が採用）を見込んだ実測値
+
+  @include mq(sp) {
+    margin-top: 80px; // Figma実測(SP)：page-heading下端から本文上端までの余白
+    margin-bottom: 120px; // Figma実測(SP)：p-sitemap側margin-top:80px(SP)との margin 相殺を見込んだ実測値
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    padding-inline: 15px;
+    max-width: $container-width-narrow + 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &__text {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 2rem; // Figma実測 20px
+    line-height: 1.5;
+    letter-spacing: 0.1em; // Figma実測：PC 2px／SP 1.7px（em指定のためfont-sizeの変化に自動追従）
+    color: #000;
+
+    @include mq(sp) {
+      font-size: 1.7rem; // Figma実測(SP) 17px
+    }
+  }
+}
+
+// ==========================================================================
+// c-page-heading__title 404ページ限定の上書き
+// SPのみタイトルを2行に折り返す（404.php側で<br class="u-sp-only">を挿入済み）ため、
+// 行間を1.5に広げる。共通コンポーネント(_page-heading.scss)は他ページでも使うため直接変更せず、
+// WordPressが404テンプレートのbodyに自動付与する.error404クラスでこのページに限定する。
+// ==========================================================================
+.error404 .c-page-heading__title {
+  @include mq(sp) {
+    line-height: 1.5;
+  }
+}

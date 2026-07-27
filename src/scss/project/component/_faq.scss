@@ -1,0 +1,144 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// faq アコーディオン形式のFAQ（複数ページでの再利用を想定した共通パーツ）
+//
+// 開閉の状態管理はJS側（is-openクラスの付け外し・.faq__answerへの
+// インラインheight指定）で行う。CSS側は初期状態（閉）のみ定義する。
+// .faq__answer-inner のpadding-topが開閉時に見える/隠れるQ-A間の余白
+// （Figma実測32px）を兼ねている。gapではなくpadding-topにしているのは、
+// .faq__answerがheight:0+overflow:hiddenで畳まれた際に、gapによる
+// 余白が残ってしまうのを避けるため。
+// ==========================================================================
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    width: 100%;
+    padding: 20px 31px 20px 31px;
+    background-color: $bg-color;
+    border: 2px solid $border-color;
+    border-radius: 20px;
+    @include mq("sp") {
+      padding: 18px 30px;
+    }
+  }
+
+  &__question {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    position: relative;
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    border-bottom: 1px dashed transparent; // 開いた時だけ.is-openで色を付ける
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    .is-open & {
+      border-bottom-color: #000000; // Figma実測：区切り線の色だけ他と違い黒
+    }
+
+  }
+
+  &__question-mark {
+    flex-shrink: 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+  }
+
+  &__question-text {
+    flex: 1 0 0;
+    min-width: 0; // 320px付近など狭い幅でテキストが正しく折り返せるように
+    padding-right: 40px; // アイコンとの重なりを避ける余白
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.6rem; // Figma実測（SP）：折り返し表示になる
+      line-height: 1.5;
+      padding-right: 16px;
+    }
+    @include mq("spsm") {
+      font-size: 1.4rem;
+    }
+  }
+
+  // Figma実測：18×16pxのピンクの正三角形（下向き、開閉に関わらず常にこの向き）。
+  // ボーダートリックで描画するCSS三角形のため、widthとheightは常に0にする
+  &__question-icon {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 14px solid $border-color;
+    pointer-events: none;
+  }
+
+  &__answer {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.3s ease;
+  }
+
+  &__answer-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    margin-top: 32px; // Q-A間の余白
+    padding: 12px 0; // A行自体の上下padding（Q行のpadding:12px 0と対称）
+
+    @include mq(sp) {
+      margin-top: 24px; // Figma実測（SP）
+      padding: 8px 0; // Figma実測（SP）
+    }
+  }
+
+  &__answer-mark {
+    flex-shrink: 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: $primary-color;
+  }
+
+  &__answer-text {
+    flex: 1 0 0;
+    min-width: 0;
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      font-size: 1.4rem; // Figma実測（SP）
+    }
+    @include mq("spsm") {
+      font-size: 1.2rem;
+    }
+  }
+}

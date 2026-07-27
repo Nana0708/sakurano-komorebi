@@ -1,0 +1,78 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// c-contact お問い合わせセクション（下層ページ共通）
+// ==========================================================================
+.c-contact {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  background-image: url("../src/img/common/nursery-pc.webp");
+  background-repeat: no-repeat;
+  background-position: top 80px;
+  background-size: cover;
+  @include mq("sp") {
+    background-image: url("../src/img/common/nursery-sp.webp");
+
+  }
+
+  &__inner {
+    padding-block: 80px 71px;
+    z-index: $z-index-default;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    max-width: $content-width-xl + 30px ;
+    padding-inline: 15px;
+    margin-inline: auto;
+    @include mq("sp") {
+      padding-block: 80px 92px;
+    }
+  }
+
+
+  &__card {
+    width: 76.5%;
+    max-width: $container-width-narrow +  80px;
+    padding-block: 64px;
+    padding-inline: 40px;
+    box-sizing: border-box;
+    background-color: rgba($bg-color, 0.9);
+    border-radius: 40px;
+    text-align: center;
+
+    @include mq(sp) {
+      width: 100%;
+      padding-block: 64px;
+    }
+  }
+
+  &__lead {
+    margin: 48px 0 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+
+    @include mq(sp) {
+      margin-top: 44px;
+      font-size: 1.6rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__btn {
+    display: flex;
+    justify-content: center;
+    margin-top: $space-lg;
+
+    @include mq(sp) {
+      margin-top: 44px;
+    }
+  }
+}

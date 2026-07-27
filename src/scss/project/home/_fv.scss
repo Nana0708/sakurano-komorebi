@@ -1,2 +1,270 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+.fv {
+  position: relative;
+  margin-top: -48px;
+
+  @include mq(tb) {
+    margin-top: -30px;
+  }
+
+  &__inner {
+    position: relative;
+    max-width: $content-width-xl;
+    margin: 0 auto;
+    padding: 0 80px;
+
+    @include mq(tb) {
+      padding: 0 37px;
+    }
+  }
+
+  &__photo {
+    // Figma実測でPC・SPともに高さは540pxで共通（幅だけが1280px→300pxに変化する設計）。
+    // aspect-ratioで幅から高さを算出すると中間幅で異常に縦長になるため、高さを固定して
+    // 幅はコンテナ幅に応じて連続的に縮むようにする。
+    width: 100%;
+    height: 540px;
+    border-radius: 120px;
+    overflow: hidden;
+    // fv__catchのfont-sizeを375px以下でコンテナ幅に比例して縮められるよう、
+    // このコンテナを基準にした問い合わせコンテナとして登録する（cqw用）。
+    container-type: inline-size;
+
+    @include mq(tb) {
+      border-radius: 60px;
+    }
+    @include mq("sp") {
+      height: 720px;
+    }
+
+    @include mq("576") {
+      height: 640px;
+    }
+
+    @include mq("spmd") {
+      height: 540px;
+    }
+  }
+
+  &__photo-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    @include mq("tb") {
+      object-position: calc(100% + 9.4rem) center;
+    }
+    @include mq("sp") {
+      object-position: initial;
+    }
+  }
+
+  &__deco {
+    position: absolute;
+    top: 59%;
+    left: 8%;
+    transform: translateY(-50%);
+    width: 35.9%;
+    aspect-ratio: 516 / 413;
+    background-image: url("../src/img/top/top-fv-deco.svg");
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+    filter: drop-shadow(0 4px 4px rgba($text-color-sub, 0.25));
+
+    @include mq(sp) {
+      top: 26%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      // .fv__photoの高さが768px付近では720pxまで拡大されているため、
+      // 縦方向の余白（headerまでの距離）に十分な余裕がある。それを活かして
+      // 768px時点は381.7pxまで拡大しつつ、375px時点は元の見た目（72%相当の
+      // 216.7px）を維持するよう、間を1vw基準で補間する。
+      // どちらの端点でもtop:26%を基準に計算した上端はheaderの手前で収まり、
+      // 画面幅を変えてもheader（黄色いジグザグ）と重ならない。
+      width: clamp(272px, 59.26px + 41.985vw, 381.7px);
+    }
+    @include mq("spsm") {
+      width: 240px;
+    }
+  }
+
+  &__catch {
+    position: absolute;
+    top: 60%;
+    left: 12.5%;
+    transform: translateY(-50%);
+    width: 38%;
+    font-family: 'Yusei Magic', sans-serif;
+    // 375px時点で2.4rem、1440px時点で4remになるよう、間を1vw基準で補間する
+    // （clampの上限・下限がそれぞれ1440px・375pxの見た目と一致する）
+    font-size: clamp(2.4rem, 1.8366rem + 1.5023vw, 4rem);
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+    @include mq(tb) {
+      top: 58%;
+      left: 42%;
+      transform: translate(-50%, -50%);
+      width: 62%;
+      line-height: 1.6;
+      // 782px付近で通常のクランプ値だと白枠(fv__deco)から文字がはみ出しかける
+      // ため、1023px以下では一回り小さく（0.88倍）する。
+      font-size: calc(clamp(2.4rem, 1.8366rem + 1.5023vw, 4rem) * 0.88);
+    }
+    @include mq(sp) {
+      top: 26%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 62%;
+      line-height: 2;
+      // 768px時点でテキストが箱(62%幅)の左側に寄って見えるため中央寄せにする
+      text-align: center;
+    }
+    @include mq(spmd) {
+      // 元の「1.8366rem + 1.5023vw」は375px→1440pxの1065px幅で1.6rem分しか
+      // 変化しない緩やかな傾きのため、375px→373pxのような数px単位の変化では
+      // ほぼ縮まず、「一人ひとりの輝きが、」が1行に収まらず折り返してしまっていた。
+      // vw（画面幅）ではなくcqw（.fv__photoのコンテナ幅）基準にすることで、
+      // 文字サイズが箱の幅（コンテナ幅に対する62%）と常に同じ比率で縮むように
+      // なり、375pxで収まっていれば375px未満のどの幅でも同じ比率で収まる。
+      // 375px時点（コンテナ幅301px）でちょうど2.4remになるよう係数を算出している
+      // ため、375pxの見た目は変化しない。
+      font-size: 7.973cqw;
+      text-align: left;
+    }
+      &-small {
+        // 375px時点で2rem、1440px時点で3.6remになるよう補間
+        font-size: clamp(2rem, 1.4366rem + 1.5023vw, 3.6rem);
+
+        @include mq(tb) {
+          font-size: calc(clamp(2rem, 1.4366rem + 1.5023vw, 3.6rem) * 0.88);
+        }
+
+        @include mq(spmd) {
+          // 375px時点（コンテナ幅301px）でちょうど2remになるよう算出。
+          // 考え方は親.fv__catchのspmd指定と同じ。
+          font-size: 6.6445cqw;
+        }
+      }
+  }
+
+  &__info {
+    // 通常時はfvの右下（写真の右下）に配置される、元のデザイン位置。
+    position: absolute;
+    right: 31px;
+    bottom: 35px;
+    width: 240px;
+    background-color: $accent-color;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba($primary-color, 0.15);
+    text-decoration: none;
+    z-index: $z-index-default;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s;
+
+    @include mq(sp) {
+      left: 24px;
+      right: auto;
+      bottom: 24px;
+      max-width: calc(100% - 32px);
+    }
+
+    // JSが上記の位置をtop/leftのpx値に変換した上でfixed化し、画面に追従させる
+    // （JSが動かない場合はabsoluteのまま＝fvの右下に留まるだけなので実害はない）
+    &.is-fixed {
+      position: fixed;
+      right: auto;
+      bottom: auto;
+    }
+
+    // FVセクションが画面外に出た間はJS（IntersectionObserver）でこのクラスを付与する
+    &.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  &__info-label {
+    font-family: $font-jp;
+    font-size: 2rem;
+    font-weight: normal;
+    color: $primary-color;
+    margin: 0 0 $space-xs;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    @include mq("tb") {
+      font-size: 1.6rem;
+    }
+  }
+
+  &__info-link {
+    display: block;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+    padding-inline: $space-sm ;
+    padding-block: $space-sm 18px;
+
+    @include hover {
+      opacity: 0.7;
+    }
+  }
+
+  &__info-title {
+    font-family: $font-jp;
+    font-size: 1.4rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    @include mq("tb") {
+      font-size: 1.2rem;
+    }
+  }
+
+  &__info-date {
+    text-align: right;
+    display: block;
+    font-family: $font-jp;
+    font-size: 1.2rem;
+    color: $text-color;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    @include mq("tb") {
+      font-size: 1rem;
+      padding-top: 6px;
+    }
+  }
+}
+
+// FVの初回ロード時アニメーション（スクロール連動の.fade-in-upとは別体系）。
+// __catch・__infoはどちらも絶対配置やJSでの位置測定（pinToFv）に関わるため、
+// transformではなくmargin-topで「下から」の動きを表現し、既存の位置指定と競合しないようにする。
+.fv__catch.fv-fade-in,
+.fv__info.fv-fade-in {
+  opacity: 0;
+  margin-top: 24px;
+  transition: opacity 0.7s ease, margin-top 0.7s ease;
+  transition-delay: var(--fv-fade-delay, 0s);
+
+  &.is-visible {
+    opacity: 1;
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv__catch.fv-fade-in,
+  .fv__info.fv-fade-in {
+    opacity: 1;
+    margin-top: 0;
+    transition: none;
+  }
+}

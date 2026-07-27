@@ -1,2 +1,76 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+.t-recruit {
+  padding-top: 80px;
+  padding-bottom: 71px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-inline: 15px;
+  background-image: url("../src/img/common/parts-recruit.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  @include mq("sp") {
+    padding-block: 74px;
+    padding-inline: 0;
+    background-image: url("../src/img/common/parts-recruit-sp.webp");
+  }
+
+  &__card {
+    width: 90%;
+    max-width: $container-width-narrow;
+    padding: 64px 15px;
+    background-color: rgba($bg-color, 0.9);
+    border-radius: 40px;
+    box-shadow: 0 8px 24px rgba($primary-color, 0.15);
+    text-align: center;
+
+    @include mq(sp) {
+      padding: 64px $space-md;
+      border-radius: 30px;
+    }
+  }
+
+  &__text {
+    margin: 48px 0 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    color: $text-color;
+    line-height: 2;
+    letter-spacing: 0.1em;
+
+    @include mq(sp) {
+      margin-top: 32px;
+    }
+  }
+
+  &__btns {
+    display: flex;
+    justify-content: center;
+    gap: 36px;
+    margin-top: $space-lg;
+
+    @include mq(sp) {
+      flex-direction: column;
+      align-items: center;
+      gap: $space-md;
+      margin-top: 32px;
+    }
+
+    .c-btn--outline {
+      background-color: $bg-color-sub;
+      .fa-solid, .fas {
+        font-size: 1.8rem;
+      }
+    }
+    .c-btn--fill {
+      .fa-solid, .fas {
+        font-size: 1.8rem;
+      }
+    }
+
+  }
+}

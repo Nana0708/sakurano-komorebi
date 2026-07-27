@@ -1,0 +1,252 @@
+@use "../../config/mixin" as *;
+@use "../../config/variable" as *;
+
+// ==========================================================================
+// p-newsletter-single こもれびだより詳細
+// 横幅制御(.p-newsletter__inner)・ページタイトル(.c-page-title/.p-newsletter-page-title)・
+// パンくず(.p-newsletter-breadcrumb)・サイドバー(.p-newsletter-archive)・
+// ボタン(.c-btn)は一覧ページ側(_newsletter.scss)・共通コンポーネントを流用するためここには書かない
+// ==========================================================================
+.p-newsletter-single {
+  padding-bottom: $space-2xl; // 一覧ページと同じ考え方でpage-title上余白と対称に仮置き
+
+  @include mq(sp) {
+    padding-bottom: 80px; // 一覧ページのSP版と同じ考え方で対称に仮置き
+  }
+}
+
+// 白い記事カード本体
+// ------------------------------------------
+.p-newsletter-single__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 960px; // .p-newsletter__mainと同じ考え方で769〜1350px帯の横あふれを防ぐ
+  min-width: 0;
+  gap: 64px;
+  padding: 32px 32px 64px;
+  border-radius: $radius-md * 2.5; // 40px（Figma実測。$radius-mdの2.5倍だが端数を避けるため直接指定）
+  background-color: $bg-color;
+
+  @include mq(sp) {
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 32px 15px 64px;
+    border-radius: 30px;
+  }
+}
+
+.p-newsletter-single__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+
+  @include mq(sp) {
+    gap: 24px;
+  }
+}
+
+// 記事ヘッダー（園名・日付・タイトル）
+// ------------------------------------------
+.p-newsletter-single__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 2px solid $text-color-sub;
+
+  @include mq(sp) {
+    border-bottom-width: 1px;
+  }
+}
+
+.p-newsletter-single__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  // SPは園名と日付が横並び→縦積みに変わる
+  @include mq(sp) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+}
+
+.p-newsletter-single__area {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: $font-jp;
+  font-size: 1.8rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+
+  @include mq(sp) {
+    gap: 14px;
+    font-size: 1.6rem;
+  }
+
+  i {
+    font-size: 1.6rem;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      font-size: 1.4rem;
+    }
+  }
+}
+
+.p-newsletter-single__date {
+  margin: 0;
+  font-family: $font-jp;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+
+  @include mq(sp) {
+    font-size: 1.2rem;
+  }
+}
+
+.p-newsletter-single__title {
+  margin: 0;
+  width: 100%;
+  font-family: $font-jp;
+  font-weight: normal;
+  font-size: 3.2rem;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+
+  @include mq(sp) {
+    font-size: 2rem;
+  }
+}
+
+// サムネイル
+// ------------------------------------------
+.p-newsletter-single__thumbnail {
+  position: relative;
+  max-width: 640px;
+  width: 100%;
+  aspect-ratio: 640 / 320;
+  overflow: hidden;
+  border-radius: $radius-md * 2.5; // 40px
+
+  // SPはカード内いっぱい（左右余白なし）に配置され、比率も2:1ではなくなる
+  @include mq(sp) {
+    max-width: none;
+    aspect-ratio: 315 / 240;
+    border-radius: 30px;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba($bg-color, 0.2);
+  }
+}
+
+.p-newsletter-single__thumbnail-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// 本文（SCFリピーター content_block）
+// PC/SPで数値が同じため、フォントサイズ等のmq(sp)上書きは不要
+// ------------------------------------------
+.p-newsletter-single__content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.p-newsletter-single__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 36px; // 話題の切り替わり（見出しあり）の間隔
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  // 見出しが無い行＝直前の話題が続く段落。間隔を8pxに縮める
+  &:not(:has(.p-newsletter-single__heading)) {
+    margin-top: 8px;
+  }
+}
+
+.p-newsletter-single__heading {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+
+.p-newsletter-single__heading-bar {
+  flex-shrink: 0;
+  width: 4px;
+  border-radius: 2px;
+  background-color: $border-color;
+}
+
+.p-newsletter-single__heading-text {
+  margin: 0;
+  font-family: $font-jp;
+  font-weight: normal;
+  font-size: 1.6rem;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+}
+
+.p-newsletter-single__text {
+  margin: 0;
+  width: 100%;
+  font-family: $font-jp;
+  font-size: 1.6rem;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  color: $text-color-sub;
+}
+
+// SCF側の改行(\n)ごとにPHP側でspan分割している（brはCSSでの余白制御がブラウザ非対応のため不使用）
+// 自動折り返しの行間はline-heightのまま維持し、改行の区切りだけ8px空ける
+.p-newsletter-single__line {
+  display: block;
+
+  &:not(:first-child) {
+    margin-top: 8px;
+  }
+}
+
+// 「こもれびだより一覧へ」ボタン
+// PC/SPともにFigma実測で幅300pxで共通のため、mq(sp)の上書きは不要
+// ------------------------------------------
+.p-newsletter-single__button-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+
+  // 共通の.c-btnを流用し、幅だけFigma実測(300px)に上書きする
+  // max-widthは320px付近の極小幅でもカードからはみ出さないための安全策
+  .c-btn {
+    width: 300px;
+    max-width: 100%;
+  }
+}

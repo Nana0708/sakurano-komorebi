@@ -1,345 +1,422 @@
+@use "sass:string";
 @use "../config/mixin" as *;
 @use "../config/variable" as *;
 
-.header {
-    z-index: $zIndexHeader;
+// data URI（SVG）の中で "#55000c" のように使うため、"#"を除いた16進数部分だけを取り出す
+// （$text-colorを直接参照することで、色を変えたときにここも自動で追従する）
+$l-header-divider-dash-color: string.slice(#{$text-color}, 2);
+
+// 区切り線の「見た目」だけを定義するプレースホルダー。
+// 配置方法（絶対配置の疑似要素 or 実体のflexアイテム）は呼び出し側に委ねるため、
+// position系のプロパティはここには含めない（%l-header-item-divider-line / .l-header__divider で共用）。
+//
+// 点線部分は「1本の長いSVGを引き伸ばして高さに合わせる」方式をやめ、
+// 3pxの線+3pxの隙間からなる極小タイル(2px×6px)をrepeat-yで並べる方式にしている。
+// 拡大縮小(スケール)を一切行わないため、高さが変わってもダッシュの間隔が歪まず、
+// センタリングの都合で要素が端数pxの位置に来ても、アンチエイリアスの逃げ場ができて
+// 線が消えて見える現象（サブピクセルでの描画落ち）が起きにくい。
+%l-header-divider-bg {
+  // 丸の直径(8px)を基準値とし、要素の幅もそれに合わせる。
+  // widthと丸のサイズが別々の数値にならないようにするための基準値。
+  width: 8px;
+  height: 120px;
+
+  // 丸2つはno-repeatで1回だけ、点線タイルだけrepeat-yで縦に並べる
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-image:
+    // 上端の丸：8px四方のレイヤー内、中心(4px)に半径4pxの円を置き、上辺にちょうど接するようにする。
+    // 98%→100%と1本のトランジションを持たせているのは、円の輪郭をハードエッジにせず
+    // わずかにアンチエイリアスの遊びを作って縁のギザつきを抑えるため。
+    radial-gradient(circle 4px at 50% 4px, $text-color 98%, transparent 100%),
+    // 下端の丸：上と同じ形状を、8pxレイヤーの下辺寄り（100% - 4px）を中心に配置する。
+    radial-gradient(circle 4px at 50% calc(100% - 4px), $text-color 98%, transparent 100%),
+    // 縦の点線本体：viewBox "0 0 2 6" の中に3px分の線(y:0→3)だけを描いた極小SVGタイル。
+    // 線の実寸(1px)よりわずかに広い2px幅のタイルにすることで、要素の画面上のX座標が
+    // 端数pxになっても、アンチエイリアスの逃げ場ができて線が消えにくくなる。
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 6'%3E%3Cline x1='1' y1='0' x2='1' y2='3' stroke='%23#{$l-header-divider-dash-color}' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  background-size:
+    8px 8px, // 上端の丸：8px四方の枠に収める
+    8px 8px, // 下端の丸：同上
+    2px 6px; // 点線タイル1つぶん（3pxダッシュ+3pxすき間）。実寸のままrepeat-yで並べ、伸縮させない
+  background-position:
+    center top, // 上端の丸を上辺中央に
+    center bottom, // 下端の丸を下辺中央に
+    center 8px; // 点線タイルの開始位置を上端の丸(高さ8px)の直下に揃える（丸と重なる分は丸が最前面で隠す）
+}
+
+// 項目間の区切り線（点線 + 両端の丸ドット）。li の数に影響しないよう ::before / ::after で表現（スクリーンリーダー対策）
+%l-header-item-divider-line {
+  @extend %l-header-divider-bg;
+  content: "";
+  // ::before/::afterは疑似要素なのでレイアウトに幅を持たせず、絶対配置で
+  // 親(.l-header__item)の左右端に重ねて表示する。
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.l-header {
+  position: relative;
+  width: 100%;
+  z-index: $z-index-header;
+
+  // SP用メニュートグル。PCでは非表示、.l-header基準で右上に絶対配置。
+  &__toggle {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    // .l-header__inner（z-index:1）と表示上重なるため、それより手前に来るよう明示する
+    // （z-index:autoのままだと、DOM順で後にある.l-header__innerの方が手前に来てクリックを奪ってしまう）
+    z-index: 2;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 48px;
+    height: 48px;
+    background-color: transparent;
+    border: 1px solid $primary-color;
+    border-radius: $radius-full;
+    cursor: pointer;
+
+    @include mq(nav) {
+      display: flex;
+    }
+  }
+
+  &__toggle-bar {
+    display: block;
+    width: 32px;
+    height: 1px;
+    background-color: $primary-color;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  &__toggle-text {
+    font-family: $font-en;
+    font-size: 1rem;
+    text-transform: lowercase;
+    font-weight: 900;
+    line-height: 1;
+    color: $primary-color;
+  }
+
+  &__toggle.is-active {
+    .l-header__toggle-bar {
+      &:nth-child(1) {
+        transform: translateY(6px) rotate(24deg);
+      }
+
+      &:nth-child(2) {
+        opacity: 0;
+      }
+
+      &:nth-child(3) {
+        transform: translateY(-6px) rotate(-24deg);
+      }
+    }
+  }
+
+  // 背景画像専用のレイヤー。.l-header__inner（ナビ・ロゴのレイアウト担当）とは責務を分離し、
+  // .l-header自体（inset:0の基準）の高さいっぱいに広がる。
+  // .l-header__innerにmax-widthを持たせても、この層は画面幅いっぱいに背景を敷けるようにするための構造。
+  &__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden; // background-sizeがコンテナからはみ出た分をここで隠す
+    pointer-events: none; // 装飾用のレイヤーなのでクリックを透過させる
+    background-image: url("../src/img/common/header.svg");
+    // Figmaの実データを確認したところ、この波模様はbackground-size:coverではなく
+    // 「幅100%・高さ100%にそのまま引き伸ばす」実装だった（Figma上のimgもwidth:100%;height:100%；
+    // aspect-ratio無視の単純ストレッチ）。coverは縦横比に応じて拡大率が変わり、
+    // 画面幅を変えるたびに波の頂点位置や飾りの大きさが変わって見える原因になっていたが、
+    // 100% 100%なら常に「このレイヤーの幅×高さ」にぴったり合わせるだけなので、
+    // どの画面幅でも拡大率が変わらず破綻しない。
+    background-size: 100% 100%;
+    background-position: top center;
+    background-repeat: no-repeat;
+
+    @include mq(sp) {
+      background-image: url("../src/img/common/sp-header.svg");
+    }
+  }
+
+  // ロゴ・ナビ・区切り線をまとめる実体のフレックスコンテナ
+  &__inner {
+    position: relative;
+    z-index: 1; // .l-header__bg（z-index:0）より手前に表示する
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    position: fixed;
-    top: 0;
-    left: 0;
-    padding: 20px 37px 0;
-    @include mq("tb") {
+    max-width: $content-width-xl;
+    height: 249px;
+    margin: 0 auto;
+    padding: 60px 80px 0;
+    box-sizing: border-box;
+
+    @include mq(nav) {
+      max-width: none;
+      height: 154px;
+      margin: 0;
       padding: 0;
     }
+  }
 
-    &__container {
-        width: 100%;
-        margin: 0 auto;
-        padding: 0 40px;
-        height: 90px;
-        @include flex(space-between, center, row);
-        border-radius: 50vh;
-        background-color: $whiteColor;
-        box-shadow: 0px 3px 6px #00000029;
-        position: relative;
-        @include mq(tb) {
-            padding: 0 12px;
-            height: 50px;
-            border: none;
-            border-radius: 0;
-        }
+  // <nav>にはナビゲーションリンク（左右2つの<ul>）以外を含めない。
+  // PC時はdisplay:contentsでボックスを持たず、中の2つの<ul>が.l-header__innerの
+  // 直接のflexアイテムとして扱われる（ロゴ・区切り線とあわせてorderで視覚順を作る）。
+  // SP時のみ実体のボックスに戻り、ヘッダー中央下に浮くカード状のドロップダウンになる。
+  // Figma実測（375×812フレーム基準）:
+  //   ・カード位置: 上67px／下24px／左右15pxの余白でビューポートに収まる
+  //     （width:345px, height:calc(100dvh - 67px - 24px)）
+  //   ・カード内側の余白: 上下150px／左右15px（この内側にitemグリッドが並ぶ）
+  //   ・radius:40px, rgba(255,255,255,0.8) + blur(5px)
+  &__nav {
+    display: contents;
+
+    @include mq(nav) {
+      // flex-wrapだと「150px項目がいくつ入るか」で列数が変わってしまい、
+      // 画面幅によって1〜4列に増減してしまうため、常に2列固定のgridに変更。
+      // minmax(0, 150px)にしているのは、320px幅でも項目自体が縮んで
+      // 2列を保てるようにするため（詳細度に依存しない、他箇所と同じ手法）
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 150px));
+      // centerだと余った横幅がすべて左右の外側マージンに逃げてしまい、
+      // カードが広い時に列同士のgapだけ相対的に狭く見えて不自然だったため、
+      // 余白を外側・列間に均等配分するspace-evenlyに変更。
+      // gap:32px 15pxは最低保証値として残り、余った分だけ均等に上乗せされる
+      justify-content: space-evenly;
+      align-content: start;
+      align-items: center;
+      gap: 32px 15px;
+      position: fixed;
+      top: 67px;
+      left: 50%;
+      transform: translateX(-50%);
+      // カード自体の幅は実数値を持たせず、常にビューポート幅に対して
+      // 左右15pxずつ余白を残す形で可変させる（width:100%はmax-widthに
+      // 必ず負けるため、実質「画面幅 - 30px」が有効値になる）。
+      // 列数はこのwidthではなく、下のgrid-template-columns側で担保している
+      width: 100%;
+      max-width: calc(100% - 30px);
+      height: calc(100dvh - 67px - 24px);
+      padding: 150px 15px;
+      border-radius: 40px;
+      background-color: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      // transitionはここでは指定しない。ここに置くと、PC⇔SPのブレークポイントを
+      // またいだ瞬間（displayがcontents→gridに切り替わり、opacityが未指定(=1)から
+      // 0へ変わる瞬間）にもこのtransitionが有効な状態として扱われ、ドロワーが
+      // 一瞬フェードイン→フェードアウトして見えてしまう（リサイズ時のチラつきの原因）。
+      // 開閉時のフェードはJS側（main.js）でトグルの瞬間だけstyle.transitionを
+      // 付与することで実現し、ブレークポイント越え自体ではアニメーションさせない。
+      z-index: $z-index-menu;
+
+      &.is-active {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+  &__menu {
+    // 1項目の幅を決めているのはここ。padding-item側ではなくこの値を調整する。
+    // minmax(0, 162px)にしているのは、768px〜1440px間の中間幅でグリッドが
+    // 162pxで固定され横あふれするのを防ぐため（0まで縮小可能にして親のflex-shrinkに委ねる）
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 162px));
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+
+    // SP時は display:contents で自身のボックスを消し、中の<li>を
+    // .l-header__nav（flex-wrap）の直接のアイテムとして扱う
+    // （左右2つの<ul>の項目が1つの2列グリッドとして並ぶ）
+    @include mq(nav) {
+      display: contents;
     }
 
-    &__logo {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        &-wrapper {
-            max-width: 168px;
-            width: 100%;
-            height: 29px;
-            @include mq(tb) {
-                max-width: 116px;
-                height: 20px;
-                margin-bottom: 22px;
-            }
+    // 視覚上の並び順（左メニュー → ロゴ → 右メニュー）をCSSのorderで再現
+    &--left {
+      order: 1;
+
+      // ナビ全体の左端（左メニュー最初の項目のさらに左）に区切り線を追加
+      .l-header__item:first-child::before {
+        @extend %l-header-item-divider-line;
+        // 幅8pxの半分だけ左にはみ出させ、項目の左端中央に丸の中心が来るようにする
+        left: -4px;
+
+        // SPカードデザインでは区切り線を出さない。カード側の::beforeキャンセルは
+        // 「.l-header__item::before」に対してだが、この:first-child::beforeの方が
+        // 詳細度が高く上書きされないため、同じセレクタでキャンセルする必要がある
+        @include mq(nav) {
+          content: none;
         }
+      }
     }
 
-    &__nav {
-        @include mq(tb) {
-            display: none;
-            position: fixed;
-            top: 50px;
-            left: 0;
-            width: 100%;
-            height: calc(100vh - 60px);
-            height: calc(100dvh - 60px);
-            background-color: $whiteColor;
-            padding: 0 15px 30px;
-            overflow-y: auto;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0px 3px 6px #00000029;
-            
-            &.is-open {
-                display: flex;
-            }
+    &--right {
+      order: 5;
+
+      // ナビ全体の右端（右メニュー最後の項目のさらに右）に区切り線を追加
+      .l-header__item:last-child::after {
+        @extend %l-header-item-divider-line;
+        right: -4px;
+
+        @include mq(nav) {
+          content: none;
         }
+      }
+    }
+  }
 
-        &-list {
-            @include flex;
-            gap: 20px;
-            @include mq(tb) {
-                flex-direction: column;
-                gap: 0;
-                width: 100%;
-                flex-shrink: 0;
-            }
-        }
+  &__item {
+    position: relative;
 
-        &-item {
-            font-weight: bold;
-            letter-spacing: 0.8px;
-            transition: 0.3s;
-            font-size: clamp(1.2rem, (100vw - 858px) / 2, 1.6rem);
-            
-                @include hover {
-                    color: $primaryColor;
-                                  }
-                  &:active {
-                    color: $primaryColor;
+    &:not(:first-child)::before {
+      @extend %l-header-item-divider-line;
+      left: -4px;
 
-            }
-
-            // PC幅で最初のアイテム（トップ）を非表示
-            &:first-child {
-                display: none;
-                
-                @include mq(tb) {
-                    display: block;
-                }
-            }
-
-            @include mq(tb) {
-                width: 100%;
-                border-bottom: 1px solid $primaryColor;
-                padding: 15px 0;
-                position: relative;
-                
-                &:first-child {
-                    border-top: 1px solid $primaryColor;
-                    order: 1;
-                }
-                &:nth-child(2) {
-                    order: 2;
-                }
-                &:nth-child(3) {
-                    order: 4;
-                }
-                &:nth-child(4) {
-                    order: 3;
-                }
-                &:nth-child(5) {
-                    order: 5;
-                }
-                &:nth-child(6) {
-                    order: 6;
-                }
-                &:nth-child(8) {
-                    border: none;
-                }
-            }
-        }
-
-        &-link {
-            @include mq(tb) {
-                display: inline-block;
-                font-size: 1.6rem;
-                position: relative;
-                line-height: 0.75;
-            }
-        }
-
-        &-deco {
-            display: none;
-            @include mq(tb) {
-                display: inline-block;
-                letter-spacing: 0.05em;
-                font-size: 1.2rem;
-                color: $accentColor;
-                margin-left: 6px;
-                font-weight: normal;
-            }
-        }
+      // 詳細度が.l-header__item::beforeより高いため、同じセレクタでキャンセルする
+      @include mq(nav) {
+        content: none;
+      }
     }
 
-    // ナビゲーションアイテム右側の矢印
-    &__nav-item {
-        @include mq(tb) {
-            &::before {
-                content: '';
-                position: absolute;
-                right: 0;
-                top: 50%;
-                transform: translateY(-50%);
-                width: 25px;
-                height: 2px;
-                background: $primaryColor;
-            }
-            &.header__info::before {
-                display: none;
-            }
-            &.header__contact-btn::before {
-                display: none;
-            }
-            &::after {
-                content: '';
-                position: absolute;
-                right: 0;
-                top: 43%;
-                transform: translateY(-50%);
-                transform: rotate(45deg);
-                width: 10px;
-                height: 2px;
-                background: $primaryColor;
-            }
+    // SPでは区切り線ではなく、1項目=枠線付きの角丸カードに変わる（Figma実測）
+    // widthは親gridセル（minmax(0,150px)）に追従させ、150px固定は持たせない
+    // （320px付近でセルが縮んだ時に項目もいっしょに縮まないと2列を維持できないため）
+    @include mq(nav) {
+      width: 100%;
+      padding: 12px 7px;
+      box-sizing: border-box;
+      border: 1px solid $primary-color;
+      border-radius: 12px;
+    }
+  }
 
-            &.header__info::after {
-                display: none;
-            }
-            &.header__contact-btn::after {
-                display: none;
-            }
-        }
+  // 点線 + 両端に丸ドットの区切り線（ロゴ両脇）。
+  // ::before/::afterではなく実体の<span>（flexアイテム）なので、
+  // 見た目(%l-header-divider-bg)だけを共有し、配置はposition: relativeのまま持つ。
+  &__divider {
+    @extend %l-header-divider-bg;
+    position: relative;
+    flex-shrink: 0;
+
+    // .l-header__inner内で .l-header__nav（display:contents）の2つの<ul>と
+    // ロゴに挟まれる位置（前後）にそれぞれ配置
+    &:first-of-type {
+      order: 2;
     }
 
-    &__info {
-        display: none;
-        line-height: 1.5;
-        
-        @include mq(tb) {
-            text-align: center;
-            margin-top: auto;
-            flex-shrink: 0;
-            order: 7;
-        }
-
-        &-txt {
-            @include mq(tb) {
-                font-size: 1.4rem;
-                color: $primaryColor;
-                font-weight: 600;
-                line-height: 1.35;
-                
-                &:not(:first-child) {
-                    margin-top: 9px;
-                }
-            }
-        }
-        
-        &-tel {
-            @include mq(tb) {
-                display: block;
-                font-size: 2.0rem;
-                color: $primaryColor;
-                font-weight: bold;
-                text-decoration: none;
-                line-height: 1.35;
-            }
-        }
-
-        &-time {
-            @include mq(tb) {
-                font-size: 1.4rem;
-                color: $primaryColor;
-                font-weight: bold;
-                line-height: 1.5;
-            }
-        }
+    &:last-of-type {
+      order: 4;
     }
 
-    &__hamburger {
-        width: 20px;
-        height: 10px;
-        position: relative;
-        z-index: $zIndexMenu;
-        display: none;
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        margin-bottom: 14px;
-        
-        @include mq(tb) {
-            display: block;
-        }
-
-        &-bar {
-            width: 100%;
-            height: 2px;
-            position: absolute;
-            background: $primaryColor;
-            left: 50%;
-            transition: all 0.3s ease;
-            
-            &:first-child {
-                top: 0;
-                transform: translate(-50%, 0);
-            }
-            
-            &:nth-child(2) {
-                top: 70%;
-                transform: translate(-50%, -50%);
-            }
-        }
-
-        &-txt {
-            color: $primaryColor;
-            font-size: 10px;
-            position: absolute;
-            top: 90%;
-            left: 50%;
-            transform: translateX(-50%);
-            font-weight: bold;
-            transition: opacity 0.3s ease;
-        }
-
-        &.is-open {
-            .header__hamburger-bar {
-                &:first-child {
-                    top: 50%;
-                    transform: translate(-50%, -50%) rotate(31deg);
-                }
-                
-                &:nth-child(2) {
-                    top: 50%;
-                    transform: translate(-50%, -50%) rotate(-31deg);
-                }
-            }
-
-            .header__hamburger-txt {
-                content: 'CLOSE';
-            }
-        }
+    @include mq(nav) {
+      display: none;
     }
-    
-    &__contact-btn {
-        @include btn;
-        color: $whiteColor;
-        background: $accentColor;
-        transition: 0.3s;
-        line-height: 1;
-        
-            @include hover {
-                background: $whiteColor;
-                outline: 1px solid $accentColor;
-                color: $accentColor;
-              }
-              &:active {
-                background: $whiteColor;
-                outline: 1px solid $accentColor;
-                color: $accentColor;
-              }
+  }
 
+  &__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
 
-        @include mq(tb) {
-            width: 100%;
-            max-width: 280px;
-            margin: 10px auto 0;
-            padding: 15px 0;
-            border-radius: 50vh;
-            text-align: center;
-            display: block;
-            border: none;
-            flex-shrink: 0;
-            order: 8;
-            
-            .header__btn-link {
-                color: $whiteColor;
-                text-decoration: none;
-                font-size: 1.6rem;
-                font-weight: bold;
-            }
-        }
+    @include hover {
+      opacity: 0.7;
     }
+    // SPのカードデザインもPCと同じ「アイコン→日本語→英語」の縦積みのため、
+    // レイアウトの上書きは不要
+  }
+
+  &__icon {
+    display: block;
+    width: 48px;
+    height: 48px;
+    background-color: $primary-color;
+    mask-image: var(--l-header-icon);
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    -webkit-mask-image: var(--l-header-icon);
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+  }
+
+  &__ja {
+    font-family: $font-jp;
+    // 1200〜1440pxの間でグリッド列(minmax(0,162px))が縮むと折り返してしまうため、
+    // その区間だけ緩やかにフォントサイズを縮小する（1440px時点の見た目は1.6remのまま）
+    font-size: clamp(1.4rem, 0.4rem + 0.8333vw, 1.6rem);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    color: $primary-color;
+    padding-top: 12px;
+
+    // clampの下限(1.4rem)がSPカードにも適用され続けてしまうため、
+    // SPではFigma実測の16pxに固定し直す
+    @include mq(nav) {
+      font-size: 1.6rem;
+    }
+    @include mq("spsm") {
+     font-size: 1.4rem; 
+    }
+  }
+
+  &__en {
+    font-family: $font-en;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    color: $primary-color;
+    padding-top: 4px;
+  }
+
+  &__logo {
+    // .l-header__innerのflexアイテムとして、左右メニューと区切り線の間（中央）に来る
+    order: 3;
+    flex-shrink: 0;
+    display: block;
+
+    a {
+      display: block;
+      transition: opacity 0.3s ease;
+
+      @include hover {
+        opacity: 0.7;
+      }
+    }
+
+    img {
+      max-width: 280px;
+      height: auto;
+
+      // ヘッダーがハンバーガー表示に切り替わるnavブレイクポイントと合わせる
+      // （以前はmq("sp":768px)を使っており、769〜1199pxの間だけロゴがPCサイズ(280px)の
+      // ままトグルボタンと近接/重なる不整合があったため統一。Figma実測でも200px固定）
+      @include mq(nav) {
+        width: 200px;
+        max-width: 200px;
+      }
+    }
+
+    // ロゴは<nav>の外（.l-header__innerの直接の子）にあるため、SP時にnavが
+    // ドロワーとして画面外へ移動しても影響を受けず、通常のフローに留まる。
+    // position:absolute等は不要。
+
+  }
 }

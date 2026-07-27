@@ -1,72 +1,59 @@
-<footer class="footer">
-      <div class="footer__container">
-        <div class="footer__layout-wrapper">
-          <div class="footer__logo-wrapper">
-            <a href="<?php echo esc_url( home_url('/') ); ?>" class="footer__logo-link">
-                <img src="<?php echo get_template_directory_uri(); ?>/src/img/logo.svg" alt="自然の恵みのロゴ" class="footer__logo">
-            </a>
-          </div>
-          <ul class="footer__info-list">
-            <li class="footer__info-item"><address class="footer__info-address">〒123-4567<br> 千葉県〇〇市××町1丁目23-45</address></li>
-            <li class="footer__info-item">
-              <a href="tel:123-4567-8910" class="footer__info-tel"> TEL:123-4567-8910</a><br>
-              <p class="contact__info-fax"> FAX:12-345-6789</p>
-            </li>
-          </ul>
-          <nav class="footer__nav">
-            <ul class="footer__nav-list">
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url( home_url('/') ); ?>" class="footer__nav-link">ホーム</a>
-                </li>
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url(home_url('/#about') );?>" class="footer__nav-link">私たちについて</a>
-                </li>
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url(home_url('/#work') );?>" class="footer__nav-link">活動紹介</a>
-                </li>
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url(home_url('/#faq') );?>" class="footer__nav-link">よくあるご質問</a>
-                </li>
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url(home_url('/#news') );?>" class="footer__nav-link">お知らせ</a>
-                </li>
-                <li class="footer__nav-item">
-                    <a href="<?php echo esc_url(home_url('/#access') );?>" class="footer__nav-link">アクセス</a>
-                </li>
-            </ul>
-          </nav>
-   
-        
+<?php
+/**
+ * グローバルフッター
+ */
+$l_footer_nav_items = sakurano_komorebi_nav_items();
 
-        </div>
-        <div class="footer__sns">
-          <a href="" class="footer__sns-link">
-            <div class="footer__sns-icon"><img src="<?php echo get_template_directory_uri(); ?>/src/img/x-icon.svg" alt="Xのアイコン" class="footer__sns-icon-img"></div>
-          </a>
-          <a href="" class="footer__sns-link">
-            <div class="footer__sns-icon"><img src="<?php echo get_template_directory_uri(); ?>/src/img/insta-icon.svg" alt="Instagramのアイコン" class="footer__sns-icon-img"></div>
-          </a>
-          <a href="" class="footer__sns-link">
-            <div class="footer__sns-icon"><img src="<?php echo get_template_directory_uri(); ?>/src/img/youtube-icon.svg" alt="YouTubeのアイコン" class="footer__sns-icon-img"></div>
-          </a>
-        </div>
-        
-        <p class="footer__copyright">
-          <small class="footer__copyright-txt">&copy; shizen-no-megumi-nouen Inc .2023</small>
-        </p>
+// フッターのみ「お知らせ」「採用情報」の順番を入れ替える（headerの並び順には影響させない）
+$l_footer_info_index    = 3; // お知らせ
+$l_footer_recruit_index = 4; // 採用情報
+$l_footer_tmp = $l_footer_nav_items[$l_footer_info_index];
+$l_footer_nav_items[$l_footer_info_index]    = $l_footer_nav_items[$l_footer_recruit_index];
+$l_footer_nav_items[$l_footer_recruit_index] = $l_footer_tmp;
+?>
+
+<footer class="l-footer">
+  <div class="l-footer__inner">
+
+    <a href="<?php echo esc_url(home_url('/')); ?>" class="l-footer__logo-link fade-in-up">
+      <div class="l-footer__logo">
+        <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/logo.svg')); ?>" alt="<?php bloginfo('name'); ?>" width="240" height="71">
       </div>
-    </footer> -
+    </a>
 
-<!-- j Queryの読み込み -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <nav class="l-footer__nav fade-in-up" aria-label="フッターナビゲーション">
+      <ul class="l-footer__list">
+        <?php foreach ($l_footer_nav_items as $i => $item) : ?>
+          <li class="l-footer__item">
+            <a href="<?php echo esc_url($item['url']); ?>" class="l-footer__link">
+              <?php
+              // フッターの先頭項目のみ表記を変える（ヘッダーは「わたしたちのこと」のまま）
+              echo $i === 0 ? '私たちのこと' : esc_html($item['ja']);
+              ?>
+            </a>
+          </li>
+        <?php endforeach; ?>
+      </ul>
 
-<!-- Slick CSS -->
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
+      <ul class="l-footer__list l-footer__list--sub">
+        <li class="l-footer__item">
+          <a href="<?php echo esc_url(home_url('/sitemap/')); ?>" class="l-footer__link">サイトマップ</a>
+        </li>
+        <li class="l-footer__item">
+          <a href="<?php echo esc_url(home_url('/privacy/')); ?>" class="l-footer__link">プライバシーポリシー</a>
+        </li>
+      </ul>
+    </nav>
 
-<!-- Slick JS -->
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-<!-- 自分のjsファイル -->
- <script src="<?php echo get_template_directory_uri(); ?>/src/js/main.js"></script>
- <?php wp_footer(); ?>
+    <p class="l-footer__copyright fade-in-up"><span class="l-footer__copyright-big">&copy;</span>桜のこもれびキッズランド All Rights Reserved.</p>
+
+  </div>
+</footer>
+
+<button type="button" id="js-page-top" class="c-page-top" aria-label="ページトップへ戻る">
+  <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+</button>
+
+<?php wp_footer(); ?>
 </body>
 </html>

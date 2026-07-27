@@ -1,22 +1,73 @@
-
 // 色管理用の変数
-$blackColor: #555555;
-$blackColorPure: #000;
-$whiteColor: #F9F9F9;
-$whiteColor02: #FFF;
-$primaryColor: #93C572;
-$accentColor: #F7B560;
-$shadowColor: rgba(0, 0, 0, 0.16); // #00000029
-$textShadowColor: rgba(0, 0, 0, 0.3); // #0000004D
+$text-color:       #55000c; // 本文・見出しの基本文字色（マルーン）
+$text-color-sub:    #333333; // カード
+
+$bg-color:         #ffffff; // ベース背景色（カード・ボタン等）
+$bg-color-sub:     #ffedf0; // セクション背景色（ペールピンク）
+$primary-color:    #55000c; // ブランドカラー（見出し・アイコン・ナビ文字）
+$accent-color:     #fff7b8; // アクセントカラー（お知らせバッジ・ハイライト・ボタン背景）
+$accent-color-sub: #FFEDF0; // アクセントカラー（装飾の花びら・ブロブ）
+$accent-color-sub2: #FFF9CB; // プライバシーポリシーサイトパップ
+$border-color:     #EF8F9C; // アウトラインボタン・バッジの枠線色
+
+// お知らせ一覧：カテゴリーアイコン背景色（Figma実測）
+$category-info-color:     #ffc9de; // お知らせ（ピンク系）
+$category-activity-color: #a4c8ff; // 活動紹介（水色系）
+$category-media-color:    #ffc657; // メディア情報（オレンジ系）
+
+// 各園のご紹介：園の種類（nursery_type）別カード背景色（Figma実測）
+// nintei（認可保育所）は$accent-color-sub、small（小規模保育所）は$accent-color-sub2を流用
+$nursery-type-blue: #edf4ff; // small-a（小規模保育事業A型）
+
+// フォント管理用の変数
+$font-jp: "Kosugi Maru", sans-serif; // 日本語本文・見出し用（丸ゴシック）
+$font-en: "Jost", sans-serif;        // 英字ラベル用（例: About / Welcome / Introduction）
 
 // コンテンツ幅管理用の変数
-$contentWidthSm: 800px;
-$contentWidth: 960px;
-$contentWidthLg: 1088px;
+$content-width-s:   579px;
+$content-width-m:   960px;
+$content-width-l:  1200px;
+$content-width-xl: 1440px;// default
+
+// セクション内コンテナ幅（Figma実測・PC）
+$container-width:        1280px; // 例: FVセクション（左右余白80px）
+$container-width-narrow: 1080px; // 例: 各園紹介・こもれびだより・採用情報セクション（左右余白180px）
+
+// 余白管理用の変数
+$space-xs:  8px;
+$space-sm: 16px;
+$space-md: 24px;
+$space-lg: 40px;
+$space-xl: 60px;
+$space-2xl: 120px; // セクション間の縦余白の目安
+
+// 角丸管理用の変数
+$radius-sm:   8px;   // カード画像上部など
+$radius-md:  16px;   // カード全体・お知らせボックス
+$radius-full: 999px; // ピル型ボタン・バッジ・アイコン円
 
 // z-index管理用の変数
-$zIndexBack: -1;
-$zIndexDefault: 1;
-$zIndexHeader: 100;
-$zIndexMenu: 150;
-$zIndexModal: 200;
+$z-index-back: -1;
+$z-index-default: 1;
+$z-index-header: 100;
+$z-index-menu: 150;
+$z-index-modal: 200;
+
+// フォーム共通パーツ管理用の変数（Figma実測・PC／お問い合わせ・採用フォーム共通）
+// 既存の$radius-sm/$radius-md等とは桁が合わないため、フォーム専用トークンとして分離管理する
+$form-card-radius:     40px;
+$form-card-pad-x:     140px;
+$form-card-pad-y:      64px;
+$form-card-gap:         48px; // フィールド群と送信ボタンの間
+$form-row-gap:          16px; // フィールド行どうしの間
+$form-label-width:     300px;
+$form-input-height:     40px;
+$form-input-radius:      4px;
+$form-textarea-height: 200px;
+$form-badge-radius:      4px;
+$form-radio-size:       16px;
+$form-radio-gap:        10px; // ラジオ選択肢どうしの間
+$form-check-size:       20px;
+$form-check-radius:      2px;
+$form-submit-width:    300px;
+$form-submit-height:    60px;

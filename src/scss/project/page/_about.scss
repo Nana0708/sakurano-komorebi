@@ -1,2 +1,211 @@
 @use "../../config/mixin" as *;
 @use "../../config/variable" as *;
+
+// ==========================================================================
+// p-about-philosophy わたしたちの想い
+// ==========================================================================
+.p-about-philosophy {
+    .c-section-heading {
+        @include mq("sp") {
+          gap: 10px;
+        }  
+    }
+    .c-section-heading__body {
+        @include mq("sp") {
+          gap: 20px;
+        }
+    }
+  padding-top: $space-2xl;
+  padding-bottom: 123px;
+
+  @include mq(sp) {
+    padding-top: 80px;
+    padding-bottom: 164px;
+  }
+
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    max-width: $container-width-narrow + ($space-lg * 2);
+    padding-inline: $space-lg;
+    text-align: center;
+
+    @include mq(sp) {
+      padding-inline: 15px;
+    }
+  }
+
+  &__text {
+    margin: 48px 0 0;
+    font-family: $font-jp;
+    font-size: 1.8rem;
+    line-height: 3;
+    letter-spacing: 0.19em;
+    color: $primary-color;
+
+    @include mq(sp) {
+    text-align: left;
+      font-size: 1.6rem;
+    }
+    @include mq("spsm") {
+      font-size: 1.2rem;
+    }
+
+    // u-sp-onlyはinline切り替えのため、段落として margin-top を効かせるためブロック化する
+    &.u-sp-only {
+      @include mq(sp) {
+        display: block;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// p-about-event 年間行事予定
+// ==========================================================================
+.p-about-event {
+  padding-bottom: 118px;
+  @include mq("sp") {
+    padding-bottom: 80px;
+  }
+  .c-section-heading {
+    &__icon {
+      @include mq(sp) {
+        width: 108px;
+        height: 108px;
+      }
+
+      &::before {
+        @include mq(sp) {
+          width: 72px;
+          height: 72px;
+        }
+      }
+
+      &--image img {
+        @include mq(sp) {
+          width: 72px;
+          height: 72px;
+        }
+      }
+    }
+
+    &__title {
+      @include mq(sp) {
+        font-size: 2.4rem;
+      }
+    }
+  }
+
+  &__inner {
+    margin-inline: auto;
+    width: 100%;
+    max-width: $container-width-narrow + 25;
+    padding-inline: 12.5px;
+  }
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 100%;
+    margin-top: 32px;
+    padding-block: $space-xl;
+    background-color: $bg-color;
+    border-radius: 40px;
+
+    @include mq(sp) {
+      gap: 24px;
+      border-radius: 30px;
+    }
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 320px));
+    justify-content: center;
+    gap: 20px;
+    margin: 0;
+    padding-inline: $space-lg;
+    list-style: none;
+
+    @include mq(sp) {
+      grid-template-columns: 1fr;
+      padding-inline: 15px;
+    }
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+    width: 100%;
+    max-width: 320px;
+    padding: 12px;
+    box-sizing: border-box;
+    background-color: $bg-color-sub;
+    border-radius: 20px;
+
+    @include mq(sp) {
+      width: 100%;
+      max-width: 320px;
+      margin-inline: auto;
+    }
+  }
+
+  &__thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 296 / 180;
+    border-radius: 20px;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgba($bg-color, 0.2);
+    }
+  }
+
+  &__thumb-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__month {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 2rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+  }
+
+  &__name {
+    margin: 0;
+    font-family: $font-jp;
+    font-size: 1.4rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    color: $primary-color;
+  }
+
+  &__note {
+    margin: 0;
+    padding-inline: $space-lg;
+    font-family: $font-jp;
+    font-size: 1.6rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    color: $text-color-sub;
+
+    @include mq(sp) {
+      padding-inline: 15px;
+      font-size: 1.4rem;
+    }
+  }
+}
