@@ -21,7 +21,7 @@
       <?php
       get_template_part('template-parts/parts-btn', null, array(
         'text'    => '採用情報',
-        'url'     => home_url('/recruit/'),
+        'url'     => home_url('/recruit/#recruit-detail'),
         'variant' => 'outline',
       ));
       get_template_part('template-parts/parts-btn', null, array(

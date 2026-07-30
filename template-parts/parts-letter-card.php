@@ -27,7 +27,7 @@ $area  = (!empty($areas) && !is_wp_error($areas)) ? $areas[0]->name : '';
     <?php if (has_post_thumbnail($post_id)) : ?>
       <?php echo get_the_post_thumbnail($post_id, 'medium_large', array('class' => 'c-letter-card__img')); ?>
     <?php else : ?>
-      <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/no-image.jpg')); ?>" alt="" class="c-letter-card__img c-letter-card__img--noimg">
+      <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/no-image.webp')); ?>" alt="" class="c-letter-card__img c-letter-card__img--noimg" loading="lazy" width="300" height="135">
     <?php endif; ?>
   </div>
   <div class="c-letter-card__body">

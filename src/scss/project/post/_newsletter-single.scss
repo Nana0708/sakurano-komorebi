@@ -3,14 +3,21 @@
 
 // ==========================================================================
 // p-newsletter-single こもれびだより詳細
-// 横幅制御(.p-newsletter__inner)・ページタイトル(.c-page-title/.p-newsletter-page-title)・
-// パンくず(.p-newsletter-breadcrumb)・サイドバー(.p-newsletter-archive)・
+// 横幅制御(.p-newsletter__inner)・ページ見出し(.c-page-heading)・
+// サイドバー(.p-newsletter-archive)・
 // ボタン(.c-btn)は一覧ページ側(_newsletter.scss)・共通コンポーネントを流用するためここには書かない
+//
+// SP切り替え幅について：
+// このファイル配下の.p-newsletter-single__*はsingle-newsletter.php専用のクラスのため、
+// mq(sp)(768px)ではなくmq(tb)(1023px)でSP版に切り替える（archive-newsletter.php等、他ページには影響しない）。
+// ただし.p-newsletter__inner・.p-newsletter-archiveは一覧ページ側(_newsletter.scss)とクラス名を共有しており、
+// そちらのmq(sp)(768px)は変更できないため、このファイル末尾で.p-newsletter-single配下に限定した
+// mq(tb)(1023px)の上書きを追加している（archive-newsletter.php側の.p-newsletter限定上書きと同じ考え方）。
 // ==========================================================================
 .p-newsletter-single {
   padding-bottom: $space-2xl; // 一覧ページと同じ考え方でpage-title上余白と対称に仮置き
 
-  @include mq(sp) {
+  @include mq(tb) {
     padding-bottom: 80px; // 一覧ページのSP版と同じ考え方で対称に仮置き
   }
 }
@@ -28,7 +35,7 @@
   border-radius: $radius-md * 2.5; // 40px（Figma実測。$radius-mdの2.5倍だが端数を避けるため直接指定）
   background-color: $bg-color;
 
-  @include mq(sp) {
+  @include mq(tb) {
     flex: 0 0 auto;
     width: 100%;
     padding: 32px 15px 64px;
@@ -43,7 +50,7 @@
   gap: 32px;
   width: 100%;
 
-  @include mq(sp) {
+  @include mq(tb) {
     gap: 24px;
   }
 }
@@ -58,7 +65,7 @@
   padding-bottom: 12px;
   border-bottom: 2px solid $text-color-sub;
 
-  @include mq(sp) {
+  @include mq(tb) {
     border-bottom-width: 1px;
   }
 }
@@ -70,7 +77,7 @@
   width: 100%;
 
   // SPは園名と日付が横並び→縦積みに変わる
-  @include mq(sp) {
+  @include mq(tb) {
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
@@ -89,7 +96,7 @@
   letter-spacing: 0.1em;
   color: $text-color-sub;
 
-  @include mq(sp) {
+  @include mq(tb) {
     gap: 14px;
     font-size: 1.6rem;
   }
@@ -98,7 +105,7 @@
     font-size: 1.6rem;
     color: $text-color-sub;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.4rem;
     }
   }
@@ -112,7 +119,7 @@
   letter-spacing: 0.1em;
   color: $text-color-sub;
 
-  @include mq(sp) {
+  @include mq(tb) {
     font-size: 1.2rem;
   }
 }
@@ -127,13 +134,19 @@
   letter-spacing: 0.1em;
   color: $text-color-sub;
 
-  @include mq(sp) {
+  @include mq(tb) {
     font-size: 2rem;
   }
 }
 
 // サムネイル
 // ------------------------------------------
+// 375px幅を基準にした315:240クロップ（max-width:none）は本来373px幅相当の設計のため、
+// 単純にmq(sp)→mq(tb)へ置き換えるとタブレット帯（1023〜577px）で
+// 画像の縦幅だけが際限なく伸びてしまう。
+// そのため縦横比の切り替えはmq("576")（576px以下＝現状のSP設計がそのまま対象にしていた帯）に限定し、
+// 1023〜577pxの帯ではPCと同じ2:1比率・640px上限を維持してカード内で画像が広がりすぎないようにする。
+// （角丸のみカード本体に合わせてmq(tb)で30pxに切り替える）
 .p-newsletter-single__thumbnail {
   position: relative;
   max-width: 640px;
@@ -142,11 +155,14 @@
   overflow: hidden;
   border-radius: $radius-md * 2.5; // 40px
 
-  // SPはカード内いっぱい（左右余白なし）に配置され、比率も2:1ではなくなる
-  @include mq(sp) {
+  @include mq(tb) {
+    border-radius: 30px;
+  }
+
+  // 576px以下（375px幅の実測に合わせたデザイン）のみ、カード内いっぱい（左右余白なし）に配置され、比率も2:1ではなくなる
+  @include mq("576") {
     max-width: none;
     aspect-ratio: 315 / 240;
-    border-radius: 30px;
   }
 
   &::after {
@@ -235,7 +251,7 @@
 }
 
 // 「こもれびだより一覧へ」ボタン
-// PC/SPともにFigma実測で幅300pxで共通のため、mq(sp)の上書きは不要
+// PC/SPともにFigma実測で幅300pxで共通のため、mq(tb)の上書きは不要
 // ------------------------------------------
 .p-newsletter-single__button-wrap {
   display: flex;
@@ -248,5 +264,61 @@
   .c-btn {
     width: 300px;
     max-width: 100%;
+  }
+
+  // 365px幅ではテキスト＋矢印アイコンが窮屈なため、共通の.c-btn自体は変更せず、
+  // このページのボタンに限定してフォントサイズだけ少し縮小する
+  @include mq(spsm) {
+    .c-btn__text {
+      font-size: 1.6rem;
+    }
+
+    .c-btn__icon {
+      font-size: 1.6rem;
+    }
+  }
+}
+
+// ==========================================================================
+// single-newsletter.php専用の上書き
+// .p-newsletter__inner と .p-newsletter-archive はarchive-newsletter.php側(_newsletter.scss)と
+// クラス名を共有しているため、そちら側のmq(sp)(768px)は変更せず、
+// single-newsletter.php（ルート要素.p-newsletter-single配下）に限定してmq(tb)(1023px)を追加する。
+// archive-newsletter.php側の切り替え幅（1023px、.p-newsletter限定の上書き）には影響しない。
+// ==========================================================================
+.p-newsletter-single .p-newsletter__inner {
+  @include mq(tb) {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 86px;
+  }
+}
+
+.p-newsletter-single .p-newsletter-archive {
+  @include mq(tb) {
+    flex: 0 0 auto;
+    align-self: auto;
+    width: 100%;
+    padding: 12px;
+    border-left: none;
+    border-top: 1px solid $primary-color;
+  }
+
+  &__title {
+    @include mq(tb) {
+      font-size: 2rem;
+    }
+  }
+
+  &__year-title {
+    @include mq(tb) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__month-link {
+    @include mq(tb) {
+      font-size: 1.2rem;
+    }
   }
 }

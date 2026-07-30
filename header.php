@@ -63,7 +63,7 @@
       ?>
       <<?php echo $l_header_logo_tag; ?> class="l-header__logo">
         <a href="<?php echo esc_url(home_url('/')); ?>">
-          <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/logo.svg')); ?>" alt="<?php bloginfo('name'); ?>" width="280" height="89">
+          <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/logo.svg')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" width="280" height="89" loading="lazy">
         </a>
       </<?php echo $l_header_logo_tag; ?>>
 

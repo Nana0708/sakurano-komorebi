@@ -49,6 +49,9 @@
       width: 100%;
       padding-block: 64px;
     }
+    @include mq("spsm") {
+      padding-inline: 20px;
+    }
   }
 
   &__lead {

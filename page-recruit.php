@@ -27,7 +27,7 @@
         <li class="p-recruit-welcome__item fade-in-up">
           <div class="p-recruit-welcome__thumb">
             <img
-              src="<?php echo esc_url(get_theme_file_uri('src/img/sub/child_flower.webp')); ?>"
+              src="<?php echo esc_url(get_theme_file_uri('src/img/sub/child_ohana.webp')); ?>"
               alt="お花を渡す子供"
               width="480"
               height="320"
@@ -131,7 +131,7 @@
     </div>
   </section>
 
-  <section class="p-recruit-detail">
+  <section class="p-recruit-detail" id="recruit-detail">
     <div class="p-recruit-detail__inner">
 
       <?php
@@ -338,7 +338,7 @@
 
       <h2 class="u-visually-hidden">採用情報エントリーフォーム</h2>
 
-      <div class="p-recruit__form">
+      <div class="p-recruit__form" id="entry">
         <div class="c-form__card">
           <?php
           // 入力画面用フォーム。フィールドの中身（ラベル・バッジ・input等）は

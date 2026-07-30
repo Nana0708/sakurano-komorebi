@@ -35,7 +35,7 @@
     background-image: url("../src/img/common/pink-bg.svg");
     background-repeat: no-repeat;
     background-size: cover;
-    background-position: center;
+    background-position: top center;
 
     // 上下の点線を border ではなく擬似要素の repeating-linear-gradient で表現
     &::before,
@@ -63,6 +63,19 @@
 
     }
   }
+
+  // パンくずリスト下の余白：タブ状態によって出し分ける（type:77px / pref:84px）
+  &[data-active-tab="type"] &__section {
+    @include mq(sp) {
+      margin-top: 77px;
+    }
+  }
+
+  &[data-active-tab="pref"] &__section {
+    @include mq(sp) {
+      margin-top: 84px;
+    }
+  }
   &__panel {
     background: $bg-color;
     border-radius: 40px;
@@ -73,9 +86,9 @@
     max-width: $container-width-narrow + 40px;
 
     @include mq(sp) {
-      padding-block: 24px 44px;
+      padding-block: 24px 48px;
       padding-inline: 12.5px;
-      border-radius: 24px;
+      border-radius: 30px;
     }
   }
 
@@ -182,6 +195,10 @@
     &[data-nurseries-filter-group="pref"] {
       .p-nurseries__filter-btn {
         min-width: 150px;
+
+        @include mq("spsm") {
+          min-width: 124px;
+        }
       }
     }
   }
@@ -215,6 +232,7 @@
     // 都道府県タブは元々150pxのため実質変化なし、園の種類タブのみ200px→150pxになる
     @include mq(sp) {
       min-width: 150px;
+      padding: 8px 5px;
       font-size: 1.4rem;
     }
   }
@@ -234,6 +252,13 @@
       flex-direction: column;
       align-items: center;
       margin: 24px 0 0;
+    }
+  }
+
+  // 「都道府県から探す」タブ表示時のみ、SPのグリッド上マージンを広げる
+  &[data-active-tab="pref"] &__grid {
+    @include mq(sp) {
+      margin: 32px 0 0;
     }
   }
 
@@ -400,5 +425,9 @@
     font-size: 1.6rem;
     color: $text-color-sub;
     text-align: center;
+
+    &[hidden] {
+      display: none;
+    }
   }
 }

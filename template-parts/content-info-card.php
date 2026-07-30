@@ -24,7 +24,7 @@ foreach (get_the_category() as $p_info_card_cat) {
 // アイキャッチ画像（今回は取得のみ。カード内には未使用。詳細ページ実装時などに利用予定）
 $p_info_card_thumbnail_url = has_post_thumbnail()
   ? get_the_post_thumbnail_url(get_the_ID(), 'medium')
-  : get_theme_file_uri('src/img/common/no-image.jpg');
+  : get_theme_file_uri('src/img/common/no-image.webp');
 
 // 抜粋（Smart Custom Fields リピーター info_block の1件目 info_text を100文字程度に切り出し）
 $p_info_card_excerpt = '';

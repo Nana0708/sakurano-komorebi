@@ -9,7 +9,7 @@
  * DOM順はPCのまま維持し、対象項目にだけ modifier を付けて CSS の order で並び替える。
  */
 $p_sitemap_links_left = array(
-  array('label' => 'TOP', 'url' => home_url('/')),
+  array('label' => 'Top', 'url' => home_url('/')),
   array('label' => 'わたしたちのこと', 'url' => home_url('/about/')),
   array('label' => '各園のご紹介', 'url' => get_post_type_archive_link('nurseries')),
   array('label' => 'こもれびだより', 'url' => get_post_type_archive_link('newsletter'), 'modifier' => 'sp-order-last'),

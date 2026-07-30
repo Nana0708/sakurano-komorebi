@@ -10,7 +10,13 @@
 
   &.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    // transform: translateY(0) ではなく none にする。
+    // translateY(0) でも「transform ありの状態」とみなされ、子孫要素の
+    // containing block になってしまう。この配下に <select> があると、
+    // モバイル端末でネイティブの選択肢メニューが本来の位置（要素の下）ではなく
+    // 画面上部にずれて表示される不具合が起きるため、アニメーション完了後は
+    // transformを完全に解除する。
+    transform: none;
   }
 }
 

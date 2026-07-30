@@ -7,88 +7,17 @@
 .p-newsletter {
   padding-bottom: $space-2xl; // page-titleの上余白と同じリズム（Figma実測が取れない下端のため対称で仮置き）
 
-  @include mq(sp) {
+  @include mq(tb) {
     padding-bottom: 80px; // SP版も同様に上余白(80px)と対称で仮置き
-  }
-
-  // ページタイトル（c-page-title共通コンポーネントのこのページ用の上余白）
-  // ------------------------------------------
-  &-page-title {
-    margin-top: 51.539px; // header下端(251.461px)からpage-title上端(303px)までの実測差分
-
-    @include mq(sp) {
-      margin-top: 32px; // sp-header下端(154px)からpage-heading-sp上端(186px)までの実測差分
-    }
-  }
-
-  // パンくず
-  // ------------------------------------------
-  &-breadcrumb {
-    margin-inline: auto;
-    margin-top: 12px;
-    width: 100%;
-    padding-inline: 15px;
-    max-width: $container-width-narrow + 30px;
-
-    ol {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-family: $font-jp;
-      font-size: 1.6rem;
-      line-height: 1.5;
-      letter-spacing: 0.1em;
-      color: $primary-color;
-
-      @include mq(sp) {
-        font-size: 1.4rem;
-      }
-    }
-
-    li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-
-      &:not(:last-child)::after {
-        content: "\f105"; // fa-chevron-right
-        font-family: "Font Awesome 6 Free";
-        font-weight: 900;
-        font-size: 1.6rem;
-        color: $primary-color;
-
-        @include mq(sp) {
-          font-size: 1.4rem;
-        }
-      }
-
-      // 現在地（詳細ページ等で長くなりうる）はSPのみ折り返しを許可する
-      &:last-child {
-        @include mq(sp) {
-          white-space: normal;
-          width: 100%;
-        }
-      }
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-      transition: opacity 0.3s ease;
-
-      @include hover {
-        opacity: 0.7;
-      }
-    }
   }
 
   // メイン+サイドバーの横幅制御（Figma実測：PC1440幅・左右60pxインセット／SPは1カラム積み）
   // ------------------------------------------
+  // 注意：&__inner はsingle-newsletter.php側の.p-newsletter__innerとクラス名を共有しているため、
+  // ここのmq(sp)は変更しない。archive-newsletter.php限定の1023px切り替えはファイル末尾の
+  // 「archive-newsletter.php専用の上書き」セクションで .p-newsletter .p-newsletter__inner として追加する。
+  // single-newsletter.php限定の1023px切り替えは_newsletter-single.scss末尾の
+  // 「single-newsletter.php専用の上書き」セクションで .p-newsletter-single .p-newsletter__inner として追加している。
   &__inner {
     display: flex;
     align-items: flex-start;
@@ -115,7 +44,7 @@
     flex: 0 1 960px;
     min-width: 0;
 
-    @include mq(sp) {
+    @include mq(tb) {
       flex: 0 0 auto;
       width: 100%;
     }
@@ -143,7 +72,7 @@
   padding-bottom: 12px;
   border-bottom: 2px solid $primary-color;
 
-  @include mq(sp) {
+  @include mq(tb) {
     border-bottom-width: 1px;
   }
 
@@ -159,7 +88,7 @@
     letter-spacing: 0.1em;
     color: $primary-color;
 
-    @include mq(sp) {
+    @include mq(tb) {
       gap: 8px;
       font-size: 2rem;
     }
@@ -171,7 +100,7 @@
       font-size: 2rem;
       color: $primary-color;
 
-      @include mq(sp) {
+      @include mq(tb) {
         font-size: 1.8rem;
       }
     }
@@ -209,7 +138,7 @@
     -moz-appearance: none;
     cursor: pointer;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.4rem;
     }
 
@@ -250,7 +179,7 @@
       font-size: 2rem;
       color: $bg-color;
 
-      @include mq(sp) {
+      @include mq(tb) {
         font-size: 1.8rem;
       }
     }
@@ -270,7 +199,7 @@
   width: 100%;
   list-style: none;
 
-  @include mq(sp) {
+  @include mq(tb) {
     gap: 20px;
     justify-content: center;
   }
@@ -319,7 +248,7 @@
     height: 144px;
     padding: 12px;
 
-    @include mq(sp) {
+    @include mq(tb) {
       height: 145px;
       padding-inline: 12px;
       padding-block: 12px 25px;
@@ -340,7 +269,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.6rem;
     }
   }
@@ -358,7 +287,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.4rem;
     }
   }
@@ -372,7 +301,7 @@
     color: $text-color-sub;
     text-align: right;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.2rem;
     }
   }
@@ -422,7 +351,7 @@
     cursor: pointer;
     transition: opacity 0.3s ease;
 
-    @include mq(sp) {
+    @include mq(tb) {
       font-size: 1.4rem;
     }
 
@@ -509,6 +438,9 @@
     flex-direction: column;
     gap: 10px;
     width: 100%;
+    @include mq("sp") {
+      gap: 0;
+    }
   }
 
   &__year-title {
@@ -541,7 +473,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 12px 18px;
+    gap: 0 18px;
     margin: 0;
     padding-left: 8px;
     list-style: none;
@@ -576,6 +508,51 @@
     &.is-current {
       background-color: $border-color;
       color: $bg-color;
+    }
+  }
+}
+
+// ==========================================================================
+// archive-newsletter.php専用の上書き
+// .p-newsletter__inner と .p-newsletter-archive はsingle-newsletter.php側と
+// クラス名を共有しているため、上のmq(sp)(768px)はそのまま残し、
+// archive-newsletter.php（ルート要素.p-newsletter配下）に限定してmq(tb)(1023px)を追加する。
+// single-newsletter.php側は.p-newsletter-single限定の同種の上書きを
+// _newsletter-single.scss末尾に別途持っているため、ここには影響しない。
+// ==========================================================================
+.p-newsletter .p-newsletter__inner {
+  @include mq(tb) {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 80px;
+  }
+}
+
+.p-newsletter .p-newsletter-archive {
+  @include mq(tb) {
+    flex: 0 0 auto;
+    align-self: auto;
+    width: 100%;
+    padding: 12px;
+    border-left: none;
+    border-top: 1px solid $primary-color;
+  }
+
+  &__title {
+    @include mq(tb) {
+      font-size: 2rem;
+    }
+  }
+
+  &__year-title {
+    @include mq(tb) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__month-link {
+    @include mq(tb) {
+      font-size: 1.2rem;
     }
   }
 }

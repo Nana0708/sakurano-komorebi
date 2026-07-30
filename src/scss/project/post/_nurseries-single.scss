@@ -10,7 +10,7 @@
 .single-nurseries .c-page-heading__label {
   font-family: $font-jp;
   font-weight: normal;
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   letter-spacing: 0.1em;
 }
 
@@ -26,13 +26,37 @@
 // p-nurseries-single 保育園詳細ページ
 // ==========================================================================
 .p-nurseries-single {
+  .c-letter-card {
+    @include mq("tb") {
+      min-height: 300px;
+    }
+    @include mq("sp") {
+      min-height: 0;
+      max-width: 320px;
+      // グリッドが1列になり幅に余りが出るため、カードを中央寄せにする
+      margin-inline: auto;
+    }
+
+  }
+  .c-letter-card__title {
+    @include mq("tb") {
+      font-size: 1.4rem;
+    }
+  }
+  .c-letter-card__area {
+    @include mq("tb") {
+      font-size: 1.6rem;
+    }
+  }
 
   &__inner {
     margin-inline: auto;
     width: 100%;
-    padding-inline: 15px;
-    max-width: $container-width-narrow + 30px;
+    padding-inline: 14.5px;
+    max-width: $container-width-narrow + 29px;
   }
+
+
 
   // ==========================================================================
   // 立地紹介（Hero）
@@ -79,6 +103,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    // align-items:centerだとこの要素の幅が子要素の内容量に合わせて決まる（fit-content）ため、
+    // hero-title（改行禁止のword-break: keep-all）に改行できる箇所が無い文章が入ると、
+    // その一行分の幅までこの要素自体が広がり、兄弟のhero-textまで一緒に画面幅からあふれてしまう。
+    // widthを明示してhero-inner基準の幅に固定し、内容量に幅が引っ張られないようにする
+    width: 100%;
     gap: 16px;
     text-align: center;
     color: $primary-color;
@@ -89,6 +118,7 @@
   }
 
   &__hero-title {
+    width: 100%;
     margin: 0;
     font-family: $font-jp;
     font-size: 2rem;
@@ -98,14 +128,22 @@
     @include mq(sp) {
       font-size: 1.8rem;
       line-height: 1.5;
+      // 文中の全角スペース等の区切りでのみ改行させ、単語の途中では折り返さないようにする。
+      // ただし全角スペース等の区切りが入力されていない文章だと折り返せる箇所が一つもなくなり、
+      // 見出しが一行のまま端末幅を突き破ってあふれてしまうため、
+      // その場合の保険としてoverflow-wrapで最終手段の折り返しを許可する
+      word-break: keep-all;
+      overflow-wrap: break-word;
     }
   }
 
   &__hero-text {
+    width: 100%;
     font-family: $font-jp;
     font-size: 1.8rem;
     line-height: 2;
     letter-spacing: 0.2em;
+    overflow-wrap: break-word;
 
     p {
       margin: 0;
@@ -128,7 +166,10 @@
     background-image: url("../src/img/common/pink-bg.svg");
     background-repeat: no-repeat;
     background-size: cover;
-    background-position: center;
+    background-position: top center;
+    @include mq("sp") {
+          background-image: url("../src/img/common/sp-pink-bg.svg");
+    }
 
     &::before,
     &::after {
@@ -350,7 +391,7 @@
     gap: 8px;
     min-width: 0;
     margin: 0;
-    padding: 28px 25px;
+    padding: 33px 25px;
     font-family: $font-jp;
     font-size: 1.6rem;
     line-height: 1;
@@ -364,10 +405,47 @@
       gap: 0;
     }
 
-    // TEL/FAX欄のみ数字の見やすさのため1.6remを維持する
+    // TEL/FAX欄は縦積み(column)ではなく横並び(row)で1行に表示する
     &--tel {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+
+      // 数字の見やすさのため1.6remを維持する
       @include mq(sp) {
         font-size: 1.6rem;
+      }
+      @include mq("spsm") {
+        font-size: 1.4rem;
+      }
+
+      // TEL/FAXはfont-size 16pxのため、所在地(14px)と共用の--compact(18px)ではSP実測(17px)より1px大きい。
+      // この行のみ .value--tel.value--compact の組み合わせで上書きする
+      &.p-nurseries-single__overview-value--compact {
+        @include mq(sp) {
+          padding: 17px 12px;
+        }
+      }
+    }
+
+    // 入園日は複数行の説明文が入るため、行間を広げて読みやすくする
+    &--admission {
+      line-height: 1.5;
+    }
+
+    // 対象はSPのみ複数行に折り返るため、SPのみ行間を広げる（PCは1行のためline-height:1のまま維持）
+    &--target-age {
+      @include mq(sp) {
+        line-height: 1.5;
+      }
+    }
+
+    // 入園日〜職員は所在地〜対象よりpaddingを1px詰める（デザインカンプ実測値）
+    &--detail {
+      padding: 31px 25px;
+      @include mq("sp") {
+        padding: 24px 11px;
       }
     }
 
@@ -391,9 +469,14 @@
     letter-spacing: inherit;
     text-decoration: none;
     pointer-events: none;
+    transition: opacity 0.3s ease;
 
     @include mq(sp) {
       pointer-events: auto;
+    }
+
+    @include hover {
+      opacity: 0.7;
     }
   }
 
@@ -401,7 +484,7 @@
     margin: 0;
     font-family: $font-jp;
     font-size: 1.6rem;
-    line-height: 1.4;
+    line-height: 1.5;
     letter-spacing: 0.2em;
     color: $primary-color;
 
@@ -411,11 +494,32 @@
       margin-top: 12px;
     }
 
+    // 開園日の注釈は1行テキストのため、デザインカンプ通りline-height: 1（leading-none）にする
     &--sm {
       font-size: 1.4rem;
+      line-height: 1;
 
       @include mq(sp) {
         font-size: 1.2rem;
+        line-height: 1.5;
+      }
+    }
+
+    // 職員の注釈は複数行のため、行間を詰めて読みやすくする
+    &--staff {
+      line-height: 1.2;
+      @include mq("sp") {
+        line-height: 1.5;
+      }
+    }
+
+    // 定員・職員の注記はFigma実測(SP)で左右paddingなし・直前要素との間隔が10pxのため、
+    // SPのみ.overview-valueの左右padding(12px)を打ち消しつつ間隔を10pxに合わせる（PCは変更しない）
+    &--capacity {
+      @include mq(sp) {
+        width: calc(100% + 24px);
+        margin-top: 10px;
+        margin-inline: -12px;
       }
     }
   }
@@ -442,8 +546,13 @@
       font-family: $font-jp;
       font-size: 1.6rem;
       line-height: 1;
-      letter-spacing: 0.2em;
+      letter-spacing: 0;
       color: $primary-color;
+
+      // Figma実測(SP)は0.2em(3.2px)のため、SPのみ付与する（PCの0は維持）
+      @include mq(sp) {
+        letter-spacing: 0.2em;
+      }
     }
   }
 
@@ -457,7 +566,12 @@
   &__hours-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
+
+    // Figma実測(SP)は4pxのため、SPのみ広げる（PCの3pxは維持）
+    @include mq(sp) {
+      gap: 4px;
+    }
   }
 
   &__hours-heading {
@@ -477,8 +591,9 @@
     border-collapse: collapse;
     width: 600px;
 
-    @include mq(sp) {
-      // PCは600px固定だが、320px幅の端末でもはみ出さないよう可変幅にする
+    // PCは600px固定だが、tb〜sp幅(1023px以下)ではコンテナ幅の方が狭くなりはみ出すため可変幅にする
+    // (sp用の他のプロパティはこれまで通りmq(sp)のみに閉じる)
+    @include mq("tb") {
       width: 100%;
     }
 
@@ -487,7 +602,7 @@
       border: 1px solid $primary-color;
       font-family: $font-jp;
       font-size: 1.6rem;
-      line-height: 1.2;
+      line-height: 1;
       letter-spacing: 0.2em;
       color: $primary-color;
       font-weight: normal;
@@ -497,24 +612,42 @@
       }
     }
 
+    // 改行を含む値（延長保育など）のみ行間を広げて読みやすくする
+    td.is-multiline {
+      line-height: 1.2;
+
+      // SPのみpaddingを個別調整する
+      @include mq(sp) {
+        padding: 16px 20px;
+      }
+    }
+
     th {
       width: 150px;
-      padding-block: 16px;
+      padding-block: 15.5px;
       background-color: $bg-color;
       text-align: center;
 
       @include mq(sp) {
         width: 140px;
+        // Figma実測(SP)は上下18pxのため、SPのみ広げる（PCの15.5pxは維持）
+        padding-block: 18px;
       }
     }
 
     td {
       width: 450px;
-      padding: 16px 20px;
+      padding: 15.5px 20px;
+            background-color: $bg-color;
       text-align: left;
 
       @include mq(sp) {
         width: auto;
+        // Figma実測(SP)は上下18pxのため、SPのみ広げる（PCの15.5pxは維持）
+        padding: 18px 20px;
+        // 「18:31〜19:30」等はFigmaでは1行(whitespace-nowrap)想定だが、letter-spacing分の幅で
+        // 折り返ってしまうためSPのみ改行を禁止する（明示的な<br>を使うis-multiline行は影響を受けない）
+        white-space: nowrap;
       }
     }
   }
@@ -527,7 +660,8 @@
     width: 100%;
 
     @include mq(sp) {
-      gap: 4px;
+      // Figma実測(SP)は8px
+      gap: 8px;
       // .overview-valueの左右padding(12px)ぶんを打ち消して横幅を広く使う
       // ※これでも320px幅ギリギリでは収まりきらないことがあるため、
       //   .capacity-colsのflex-wrapは安全策として残す
@@ -592,6 +726,9 @@
       font-size: 1.6rem;
       line-height: 1;
       color: $primary-color;
+      letter-spacing: 0;
+
+
 
       @include mq(sp) {
         font-size: 1.4rem;
@@ -611,7 +748,10 @@
     background-image: url("../src/img/common/pink-bg.svg");
     background-repeat: no-repeat;
     background-size: cover;
-    background-position: center;
+    background-position: top center;
+    @include mq("sp") {
+          background-image: url("../src/img/common/sp-pink-bg.svg");
+    }
 
     &::before,
     &::after {
@@ -670,5 +810,11 @@
     @include mq(sp) {
       margin-top: 48px;
     }
+  }
+   &__inner-letter {
+        margin-inline: auto;
+    width: 100%;
+    padding-inline: 27.5px;
+    max-width: $container-width-narrow + 55px;
   }
 }

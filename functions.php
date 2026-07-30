@@ -1,13 +1,15 @@
 <?php
 // favicon
-function add_favicon()
-{
-    $template_uri = get_template_directory_uri();
-    echo '<link rel="icon" type="image/x-icon" href="' . $template_uri . '/images/favicon.ico" />' . "\n";
-    echo '<link rel="apple-touch-icon" href="' . $template_uri . '/images/apple-touch-icon.png" />' . "\n";
-}
-add_action('wp_head', 'add_favicon');
-add_action('admin_head', 'add_favicon'); // WordPress管理画面用
+// WP管理画面（サイト基本情報 > サイトアイコン）で設定済みのため無効化。
+// 存在しないimages/favicon.ico・apple-touch-icon.pngへのリンクが404の原因になっていたため。
+// function add_favicon()
+// {
+//     $template_uri = get_template_directory_uri();
+//     echo '<link rel="icon" type="image/x-icon" href="' . $template_uri . '/images/favicon.ico" />' . "\n";
+//     echo '<link rel="apple-touch-icon" href="' . $template_uri . '/images/apple-touch-icon.png" />' . "\n";
+// }
+// add_action('wp_head', 'add_favicon');
+// add_action('admin_head', 'add_favicon'); // WordPress管理画面用
 function theme_setup()
 {
     // アイキャッチ有効化
@@ -165,7 +167,7 @@ add_filter('wp_unique_post_slug', 'auto_post_slug_to_id', 10, 4);
 // パンくずリスト
 function breadcrumb()
 {
-    $home = '<li><a href="' . get_bloginfo('url') . '" >TOP</a></li>';
+    $home = '<li><a href="' . esc_url(get_bloginfo('url')) . '">Top</a></li>';
 
     echo '<ul>';
     if (is_front_page()) {
@@ -396,6 +398,24 @@ function register_nurseries_taxonomies()
     );
 }
 add_action('init', 'register_nurseries_taxonomies');
+
+/**
+ * 園の種類（nursery_type）カードバッジ表示用ラベルの取得
+ * タブ／絞り込みボタンはタクソノミーの term name をそのまま使用するため対象外。
+ * カードバッジのみ表記を変えたい場合はここにマッピングを追加する。
+ */
+function get_nursery_type_card_badge_label($term)
+{
+    if (! $term || is_wp_error($term)) {
+        return '';
+    }
+
+    $labels = array(
+        'nintei' => '認可保育所',
+    );
+
+    return isset($labels[$term->slug]) ? $labels[$term->slug] : $term->name;
+}
 
 // 「投稿」メニューの名前を変更
 function change_post_menu_label()

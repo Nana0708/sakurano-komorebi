@@ -29,9 +29,11 @@ $p_nurseries_single_heading_label = trim($p_nurseries_single_type_name . '　' .
 /* ============================================================
  * ② 立地紹介（Hero）
  * ============================================================ */
+$p_nurseries_single_thumb_id     = get_post_thumbnail_id($p_nurseries_single_id);
 $p_nurseries_single_hero_img_url = has_post_thumbnail($p_nurseries_single_id)
     ? get_the_post_thumbnail_url($p_nurseries_single_id, 'full')
-    : $p_nurseries_single_theme_uri . '/src/img/common/no-image.jpg';
+    : $p_nurseries_single_theme_uri . '/src/img/common/no-image.webp';
+$p_nurseries_single_hero_img_alt = $p_nurseries_single_thumb_id ? get_post_meta($p_nurseries_single_thumb_id, '_wp_attachment_image_alt', true) : '';
 
 $p_nurseries_single_intro_catch = $p_nurseries_single_has_scf ? SCF::get('intro_catch', $p_nurseries_single_id) : '';
 $p_nurseries_single_intro_text  = $p_nurseries_single_has_scf ? SCF::get('intro_text', $p_nurseries_single_id) : '';
@@ -62,6 +64,7 @@ if (! empty($p_nurseries_single_gallery_slides)) {
  * ============================================================ */
 $p_nurseries_single_principal_image_id = $p_nurseries_single_has_scf ? SCF::get('principal_image', $p_nurseries_single_id) : '';
 $p_nurseries_single_principal_img      = $p_nurseries_single_principal_image_id ? wp_get_attachment_image_src($p_nurseries_single_principal_image_id, 'full') : false;
+$p_nurseries_single_principal_img_alt  = $p_nurseries_single_principal_image_id ? get_post_meta($p_nurseries_single_principal_image_id, '_wp_attachment_image_alt', true) : '';
 $p_nurseries_single_principal_message  = $p_nurseries_single_has_scf ? SCF::get('principal_message', $p_nurseries_single_id) : '';
 
 /* ============================================================
@@ -114,7 +117,7 @@ if (! empty($p_nurseries_single_checked_indexes)) {
         // 連続の場合：「月〜土曜日」形式
         $p_nurseries_single_first_day = $p_nurseries_single_day_labels[$p_nurseries_single_checked_indexes[0]];
         $p_nurseries_single_last_day  = $p_nurseries_single_day_labels[end($p_nurseries_single_checked_indexes)];
-        $p_nurseries_single_open_days_result = $p_nurseries_single_first_day . '〜' . $p_nurseries_single_last_day . '曜日';
+        $p_nurseries_single_open_days_result = $p_nurseries_single_first_day . '曜日〜' . $p_nurseries_single_last_day . '曜日';
     } else {
         // 飛びがある場合：「月・水・金曜日」形式
         $p_nurseries_single_checked_labels = array_map(
@@ -132,7 +135,10 @@ $p_nurseries_single_hours_std_standard   = $p_nurseries_single_has_scf ? SCF::ge
 $p_nurseries_single_hours_std_extended   = $p_nurseries_single_has_scf ? SCF::get('hours_std_extended', $p_nurseries_single_id) : '';
 $p_nurseries_single_hours_short_standard = $p_nurseries_single_has_scf ? SCF::get('hours_short_standard', $p_nurseries_single_id) : '';
 $p_nurseries_single_hours_short_extended = $p_nurseries_single_has_scf ? SCF::get('hours_short_extended', $p_nurseries_single_id) : '';
-$p_nurseries_single_hours_short_extended_html = str_replace('/', '<br>', esc_html($p_nurseries_single_hours_short_extended));
+// 管理画面で改行して入力された場合も表示に反映されるよう、esc_html後の改行を<br>に変換する
+$p_nurseries_single_hours_short_extended_html = nl2br(str_replace('/', '<br>', esc_html($p_nurseries_single_hours_short_extended)));
+// 改行の有無でtdのline-heightを出し分けるためのクラス（改行あり:1.2 / 改行なし:1）
+$p_nurseries_single_hours_short_extended_class = (strpos($p_nurseries_single_hours_short_extended_html, '<br') !== false) ? 'is-multiline' : '';
 
 // 定員
 $p_nurseries_single_capacity_total = $p_nurseries_single_has_scf ? SCF::get('capacity_total', $p_nurseries_single_id) : '';
@@ -197,10 +203,11 @@ get_template_part(
         <div class="p-nurseries-single__hero-thumb fade-in-up">
           <img
             src="<?php echo esc_url($p_nurseries_single_hero_img_url); ?>"
-            alt=""
+            alt="<?php echo esc_attr($p_nurseries_single_hero_img_alt); ?>"
             width="800"
             height="450"
             class="p-nurseries-single__hero-img"
+            loading="lazy"
           >
         </div>
 
@@ -251,12 +258,13 @@ get_template_part(
             if (! $p_nurseries_single_gallery_img) {
                 continue;
             }
+            $p_nurseries_single_gallery_img_alt = get_post_meta($p_nurseries_single_gallery_image_id, '_wp_attachment_image_alt', true);
             ?>
             <li class="p-nurseries-single__slider-item swiper-slide">
               <div class="p-nurseries-single__slider-thumb">
                 <img
                   src="<?php echo esc_url($p_nurseries_single_gallery_img[0]); ?>"
-                  alt=""
+                  alt="<?php echo esc_attr($p_nurseries_single_gallery_img_alt); ?>"
                   loading="lazy"
                   width="240"
                   height="160"
@@ -293,7 +301,7 @@ get_template_part(
           <div class="p-nurseries-single__message-thumb">
             <img
               src="<?php echo esc_url($p_nurseries_single_principal_img[0]); ?>"
-              alt=""
+              alt="<?php echo esc_attr($p_nurseries_single_principal_img_alt); ?>"
               loading="lazy"
               width="300"
               height="400"
@@ -352,20 +360,20 @@ get_template_part(
         <?php if ($p_nurseries_single_target_age) : ?>
           <div class="p-nurseries-single__overview-row fade-in-up">
             <dt class="p-nurseries-single__overview-label">対象</dt>
-            <dd class="p-nurseries-single__overview-value"><?php echo esc_html($p_nurseries_single_target_age); ?></dd>
+            <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--target-age"><?php echo esc_html($p_nurseries_single_target_age); ?></dd>
           </div>
         <?php endif; ?>
 
         <?php if ($p_nurseries_single_admission_day) : ?>
           <div class="p-nurseries-single__overview-row fade-in-up">
             <dt class="p-nurseries-single__overview-label">入園日</dt>
-            <dd class="p-nurseries-single__overview-value"><?php echo nl2br(esc_html($p_nurseries_single_admission_day)); ?></dd>
+            <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--admission p-nurseries-single__overview-value--detail"><?php echo nl2br(esc_html($p_nurseries_single_admission_day)); ?></dd>
           </div>
         <?php endif; ?>
 
         <div class="p-nurseries-single__overview-row fade-in-up">
           <dt class="p-nurseries-single__overview-label">開園日</dt>
-          <dd class="p-nurseries-single__overview-value">
+          <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--detail">
             <div class="p-nurseries-single__week">
               <?php foreach ($p_nurseries_single_open_days as $p_nurseries_single_open_day_key => $p_nurseries_single_open_day_label) :
                 $p_nurseries_single_open_day_checked = $p_nurseries_single_has_scf ? SCF::get($p_nurseries_single_open_day_key, $p_nurseries_single_id) : false;
@@ -383,7 +391,7 @@ get_template_part(
         <?php if ($p_nurseries_single_hours_std_standard || $p_nurseries_single_hours_std_extended || $p_nurseries_single_hours_short_standard || $p_nurseries_single_hours_short_extended) : ?>
           <div class="p-nurseries-single__overview-row fade-in-up">
             <dt class="p-nurseries-single__overview-label">保育時間</dt>
-            <dd class="p-nurseries-single__overview-value">
+            <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--detail">
               <div class="p-nurseries-single__hours">
 
                 <?php if ($p_nurseries_single_hours_std_standard || $p_nurseries_single_hours_std_extended) : ?>
@@ -412,7 +420,7 @@ get_template_part(
                       </tr>
                       <tr>
                         <th>延長保育</th>
-                        <td><?php echo $p_nurseries_single_hours_short_extended_html; ?></td>
+                        <td<?php echo $p_nurseries_single_hours_short_extended_class ? ' class="' . esc_attr($p_nurseries_single_hours_short_extended_class) . '"' : ''; ?>><?php echo $p_nurseries_single_hours_short_extended_html; ?></td>
                       </tr>
                     </table>
                   </div>
@@ -426,7 +434,7 @@ get_template_part(
         <?php if ($p_nurseries_single_capacity_total) : ?>
           <div class="p-nurseries-single__overview-row fade-in-up">
             <dt class="p-nurseries-single__overview-label">定員</dt>
-            <dd class="p-nurseries-single__overview-value">
+            <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--detail">
               <div class="p-nurseries-single__capacity">
                 <div class="p-nurseries-single__capacity-badge"><p>定員</p><p><?php echo esc_html($p_nurseries_single_capacity_total); ?>名</p></div>
                 <div class="p-nurseries-single__capacity-cols">
@@ -443,7 +451,7 @@ get_template_part(
                 </div>
               </div>
               <?php if ($p_nurseries_single_capacity_note) : ?>
-                <p class="p-nurseries-single__overview-note"><?php echo nl2br(esc_html($p_nurseries_single_capacity_note)); ?></p>
+                <p class="p-nurseries-single__overview-note p-nurseries-single__overview-note--capacity"><?php echo nl2br(esc_html($p_nurseries_single_capacity_note)); ?></p>
               <?php endif; ?>
             </dd>
           </div>
@@ -452,7 +460,7 @@ get_template_part(
         <?php if ($p_nurseries_single_staff_total) : ?>
           <div class="p-nurseries-single__overview-row fade-in-up">
             <dt class="p-nurseries-single__overview-label">職員</dt>
-            <dd class="p-nurseries-single__overview-value">
+            <dd class="p-nurseries-single__overview-value p-nurseries-single__overview-value--detail">
               <div class="p-nurseries-single__capacity">
                 <div class="p-nurseries-single__capacity-badge"><p>定員</p><p><?php echo esc_html($p_nurseries_single_staff_total); ?>名以上</p></div>
                 <div class="p-nurseries-single__capacity-cols">
@@ -469,7 +477,7 @@ get_template_part(
                 </div>
               </div>
               <?php if ($p_nurseries_single_staff_note) : ?>
-                <p class="p-nurseries-single__overview-note"><?php echo nl2br(esc_html($p_nurseries_single_staff_note)); ?></p>
+                <p class="p-nurseries-single__overview-note p-nurseries-single__overview-note--staff p-nurseries-single__overview-note--capacity"><?php echo nl2br(esc_html($p_nurseries_single_staff_note)); ?></p>
               <?php endif; ?>
             </dd>
           </div>
@@ -483,7 +491,7 @@ get_template_part(
   <?php if ($p_nurseries_single_newsletter_query->have_posts()) : ?>
     <!-- こもれびだより（Letter） -->
     <section class="p-nurseries-single__letter">
-      <div class="p-nurseries-single__inner">
+      <div class="p-nurseries-single__inner-letter">
 
         <div class="c-section-heading fade-in-up">
           <span

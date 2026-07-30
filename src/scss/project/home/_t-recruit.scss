@@ -44,6 +44,9 @@
 
     @include mq(sp) {
       margin-top: 32px;
+      @include mq("spsm") {
+        font-size: 1.6rem;
+      }
     }
   }
 

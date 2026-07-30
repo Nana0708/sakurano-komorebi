@@ -153,52 +153,15 @@ $newsletter_query = new WP_Query($newsletter_args);
 
 <main class="p-newsletter" id="main">
 
-    <!-- ページタイトル -->
-    <header class="c-page-title p-newsletter-page-title">
-        <div class="c-page-title__inner">
-            <div class="c-page-title__body fade-in-up">
-                <h1 class="c-page-title__title">こもれびだより</h1>
-                <p class="c-page-title__sub">Letter</p>
-            </div>
-        </div>
-    </header>
-
-    <!-- パンくずリスト -->
     <?php
-    /*
-     * ご自身のテーマのパンくずテンプレートに合わせて変更してください。
-     * 下記はget_template_part()を使う場合の例です。
-     * template-parts/global/breadcrumb.php が存在しない場合はコメントアウトしてください。
-     */
-    if (locate_template('template-parts/global/breadcrumb.php')) :
-        get_template_part(
-            'template-parts/global/breadcrumb',
-            null,
-            array(
-                'class' => 'p-newsletter-breadcrumb',
-                'items' => array(
-                    array(
-                        'label' => 'TOP',
-                        'url'   => home_url('/'),
-                    ),
-                    array(
-                        'label'   => 'こもれびだより',
-                        'current' => true,
-                    ),
-                ),
-            )
-        );
-    else :
-        // フォールバック：シンプルなパンくずリスト
-        ?>
-        <nav class="p-newsletter-breadcrumb" aria-label="パンくずリスト">
-            <ol>
-                <li><a href="<?php echo esc_url(home_url('/')); ?>">TOP</a></li>
-                <li aria-current="page">こもれびだより</li>
-            </ol>
-        </nav>
-        <?php
-    endif;
+    get_template_part(
+        'template-parts/parts-page-heading',
+        null,
+        array(
+            'title' => 'こもれびだより',
+            'label' => 'Letter',
+        )
+    );
     ?>
 
     <div class="p-newsletter__inner">
@@ -300,7 +263,7 @@ $newsletter_query = new WP_Query($newsletter_args);
                                             <?php the_post_thumbnail('medium', array('class' => 'p-newsletter-card__image')); ?>
                                         <?php else : ?>
                                             <img class="p-newsletter-card__image"
-                                                 src="<?php echo esc_url($theme_uri . '/src/img/common/no-image.jpg'); ?>"
+                                                 src="<?php echo esc_url($theme_uri . '/src/img/common/no-image.webp'); ?>"
                                                  alt=""
                                                  loading="lazy"
                                                  width="300"

@@ -61,18 +61,18 @@
    * 年間行事予定セクション
    */
   $p_about_events = array(
-    array('month' => '4がつ', 'name' => '進級・入園おめでとうの会'),
-    array('month' => '5がつ', 'name' => '親子遠足'),
-    array('month' => '6がつ', 'name' => '運動会'),
-    array('month' => '7がつ', 'name' => 'たなばた会'),
-    array('month' => '8がつ', 'name' => '夏のお楽しみ会'),
-    array('month' => '9がつ', 'name' => '親子レクリエーション'),
-    array('month' => '10がつ', 'name' => 'ハロウィン'),
-    array('month' => '11がつ', 'name' => '秋の収穫体験遠足'),
-    array('month' => '12がつ', 'name' => 'クリスマス会'),
-    array('month' => '1がつ', 'name' => '新年お楽しみ会'),
-    array('month' => '2がつ', 'name' => 'おゆうぎ会'),
-    array('month' => '3がつ', 'name' => 'ひな祭り会・巣立ちの会'),
+    array('month' => '4がつ', 'name' => '進級・入園おめでとうの会', 'image' => 'src/img/sub/nursery11_img.webp'),
+    array('month' => '5がつ', 'name' => '親子遠足', 'image' => 'src/img/sub/child_osanpo.webp'),
+    array('month' => '6がつ', 'name' => '運動会', 'image' => 'src/img/sub/sports-day.webp'),
+    array('month' => '7がつ', 'name' => 'たなばた会', 'image' => 'src/img/sub/tanabata_img.webp'),
+    array('month' => '8がつ', 'name' => '夏のお楽しみ会', 'image' => 'src/img/sub/mizuasobi3_img.webp'),
+    array('month' => '9がつ', 'name' => '親子レクリエーション', 'image' => 'src/img/sub/park4_img.webp'),
+    array('month' => '10がつ', 'name' => 'ハロウィン', 'image' => 'src/img/sub/halloween_img.webp'),
+    array('month' => '11がつ', 'name' => '秋の収穫体験遠足', 'image' => 'src/img/sub/child_osanpo2.webp'),
+    array('month' => '12がつ', 'name' => 'クリスマス会', 'image' => 'src/img/sub/christmas_img.webp'),
+    array('month' => '1がつ', 'name' => '新年お楽しみ会', 'image' => 'src/img/sub/otanosimi_img.webp'),
+    array('month' => '2がつ', 'name' => 'おゆうぎ会', 'image' => 'src/img/sub/oyuugi_img.webp'),
+    array('month' => '3がつ', 'name' => 'ひな祭り会・巣立ちの会', 'image' => 'src/img/sub/child_ohana.webp'),
   );
   ?>
 
@@ -96,7 +96,7 @@
             <li class="p-about-event__item fade-in-up">
               <div class="p-about-event__thumb">
                 <img
-                  src="<?php echo esc_url(get_theme_file_uri('src/img/sub/oekaki-img.webp')); ?>"
+                  src="<?php echo esc_url(get_theme_file_uri($p_about_event['image'])); ?>"
                   alt="<?php echo esc_attr($p_about_event['name']); ?>"
                   width="296"
                   height="180"

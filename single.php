@@ -31,7 +31,7 @@
                 <?php the_post_thumbnail('large', array('loading' => 'lazy', 'class' => 'p-info-single__thumb-img')); ?>
               <?php else : ?>
                 <img
-                  src="<?php echo esc_url(get_theme_file_uri('src/img/common/no-image.jpg')); ?>"
+                  src="<?php echo esc_url(get_theme_file_uri('src/img/common/no-image.webp')); ?>"
                   alt=""
                   width="640"
                   height="320"

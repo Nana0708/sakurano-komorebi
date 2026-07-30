@@ -25,6 +25,9 @@
     max-width: $content-width-xl + 65px;
     padding-inline: 32.5px;
     text-align: center;
+    @include mq("spsm") {
+      padding-inline: 15px;
+    }
   }
 
   &__lead {
@@ -53,5 +56,6 @@
       font-size: 1.4rem;
       margin-top: 31px;
     }
+
   }
 }

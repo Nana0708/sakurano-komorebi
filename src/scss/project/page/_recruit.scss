@@ -477,11 +477,11 @@
   // 値は共通パーツのmq(sp)/mq(spsm)と完全に同じにしているため、
   // 1440px（PC）・375px（SP）の見た目は変わらない。
   .faq {
-    &__item {
-      @include mq(tb) {
-        padding: 18px 30px;
-      }
-    }
+    // &__item {
+    //   @include mq(tb) {
+    //     padding: 18px 30px;
+    //   }
+    // }
 
     &__question-text {
       @include mq(tb) {

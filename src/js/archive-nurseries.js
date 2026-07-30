@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var items          = grid ? Array.prototype.slice.call(grid.querySelectorAll('[data-type]')) : [];
   var paginationNav  = root.querySelector('[data-nurseries-pagination]');
   var breadcrumbItem = document.querySelector('.c-page-heading__breadcrumb-item[aria-current="page"]');
+  var emptyMessage   = root.querySelector('[data-nurseries-empty]');
 
   var breadcrumbLabels = {
     type: '園の種類から探す',
@@ -77,6 +78,10 @@ document.addEventListener('DOMContentLoaded', function () {
       item.hidden = false;
     });
 
+    if (emptyMessage) {
+      emptyMessage.hidden = matchedItems.length !== 0;
+    }
+
     renderPagination(totalPages);
   }
 
@@ -139,6 +144,8 @@ document.addEventListener('DOMContentLoaded', function () {
       group.hidden = group.getAttribute('data-nurseries-filter-group') !== tabName;
     });
 
+    root.setAttribute('data-active-tab', tabName);
+
     if (breadcrumbItem && breadcrumbLabels[tabName]) {
       breadcrumbItem.textContent = breadcrumbLabels[tabName];
     }
@@ -193,6 +200,36 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  /**
+   * 初期表示時、URLの term パラメータに応じて絞り込みボタンの選択状態を補正する
+   * （tab パラメータはPHP側で既に反映済みのため、ここでは term のみ扱う）
+   */
+  function applyTermParam() {
+    var params    = new URLSearchParams(window.location.search);
+    var tabParam  = params.get('tab');
+    var termParam = params.get('term');
+
+    if (!termParam) return;
+
+    var tabName = (tabParam === 'type' || tabParam === 'pref') ? tabParam : getActiveTab();
+    var group = filterGroups.filter(function (g) {
+      return g.getAttribute('data-nurseries-filter-group') === tabName;
+    })[0];
+    if (!group) return;
+
+    var buttons = Array.prototype.slice.call(group.querySelectorAll('[data-nurseries-filter]'));
+    var targetButton = buttons.filter(function (btn) {
+      return btn.getAttribute('data-value') === termParam;
+    })[0];
+    if (!targetButton) return;
+
+    buttons.forEach(function (btn) {
+      btn.classList.remove('is-active');
+    });
+    targetButton.classList.add('is-active');
+  }
+
   // 初期表示（URLパラメータに応じてPHP側で復元されたタブ状態をそのまま使用）
+  applyTermParam();
   applyFilter();
 });

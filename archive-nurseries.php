@@ -76,7 +76,7 @@ $p_nurseries_query = new WP_Query(
 $p_nurseries_theme_uri = get_template_directory_uri();
 ?>
 
-<main class="p-nurseries" id="main">
+<main class="p-nurseries" id="main" data-active-tab="<?php echo esc_attr($p_nurseries_current_tab); ?>">
 
     <?php
     get_template_part(
@@ -182,7 +182,7 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                                 foreach ($p_nurseries_card_type_terms as $p_nurseries_card_type_term) {
                                     $p_nurseries_card_type_slugs[] = $p_nurseries_card_type_term->slug;
                                 }
-                                $p_nurseries_card_type_label = $p_nurseries_card_type_terms[0]->name;
+                                $p_nurseries_card_type_label = get_nursery_type_card_badge_label($p_nurseries_card_type_terms[0]);
                             }
                             if ($p_nurseries_card_pref_terms && ! is_wp_error($p_nurseries_card_pref_terms)) {
                                 foreach ($p_nurseries_card_pref_terms as $p_nurseries_card_pref_term) {
@@ -217,7 +217,7 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                                         <?php else : ?>
                                             <img
                                                 class="p-nurseries__card-img"
-                                                src="<?php echo esc_url($p_nurseries_theme_uri . '/src/img/common/no-image.jpg'); ?>"
+                                                src="<?php echo esc_url($p_nurseries_theme_uri . '/src/img/common/no-image.webp'); ?>"
                                                 alt=""
                                                 loading="lazy"
                                                 width="296"
@@ -243,6 +243,8 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                     </ul>
                     <!-- ページネーション（JS生成） -->
                     <nav class="p-nurseries__pagination" data-nurseries-pagination aria-label="ページネーション"></nav>
+                    <!-- 絞り込み結果0件時のメッセージ（JS側でhidden属性を切り替え） -->
+                    <p class="p-nurseries__empty" data-nurseries-empty hidden>現在、掲載中の園はありません。</p>
                 <?php else : ?>
                     <p class="p-nurseries__empty">現在、該当する園はありません。</p>
                 <?php endif; ?>

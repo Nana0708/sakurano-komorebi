@@ -43,10 +43,20 @@
         height: 59px;
       }
     }
+
+    &--image img {
+      width: 80px;
+      height: 80px;
+      @include mq("tb") {
+        width: 59px;
+        height: 59px;
+      }
+    }
   }
 position: relative;
 padding-block: $space-2xl;
 background-image: url("../src/img/common/pink-bg.svg");
+background-position: top center;
 background-repeat: no-repeat;
 background-size: cover;
 // 上下の点線を border ではなく擬似要素の repeating-linear-gradient で表現
@@ -84,18 +94,17 @@ background-size: cover;
     max-width: 1064px + 75px;
     margin: 0 auto;
     padding-inline: 37.5px;
-
+    
     // c-section-headingのアイコンが上の点線の真ん中にかぶるように引き上げる
     > .c-section-heading {
       margin-top: calc(-#{$space-2xl} - 54px);
-
+      
       @include mq(tb) {
         margin-top: calc(-#{$space-xl} - 40px);
       }
     }
-
-    @include mq(tb) {
-      padding-inline: $space-lg;
+    @include mq("spsm") {
+      padding-inline: 15px;
     }
   }
 
@@ -124,7 +133,7 @@ background-size: cover;
     margin-top: 62px;
 
     @include mq(tb) {
-      margin-top: 44px;
+      margin-top: 42px;
     }
   }
 }

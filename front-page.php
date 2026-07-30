@@ -84,7 +84,7 @@ $fv_latest = new WP_Query(array(
 $t_introduction_pref_slugs = array('tokyo', 'kanagawa', 'saitama', 'chiba', 'osaka', 'kyoto');
 
 $t_introduction_prefs_raw = get_terms(array(
-  'taxonomy'   => 'newsletter_area',
+  'taxonomy'   => 'nursery_pref',
   'hide_empty' => false,
   'slug'       => $t_introduction_pref_slugs,
 ));
@@ -118,7 +118,7 @@ if (!is_wp_error($t_introduction_prefs_raw)) {
       <ul class="t-introduction__list">
         <?php foreach ($t_introduction_prefs as $pref) : ?>
           <li class="t-introduction__item fade-in-up">
-            <a href="<?php echo esc_url(get_term_link($pref)); ?>" class="t-introduction__link">
+            <a href="<?php echo esc_url(add_query_arg(array('tab' => 'pref', 'term' => $pref->slug), get_post_type_archive_link('nurseries'))); ?>" class="t-introduction__link">
               <?php echo esc_html($pref->name); ?>
             </a>
           </li>

@@ -12,6 +12,10 @@
     max-width: $content-width-xl + 51px;
     margin: 0 auto;
     padding-inline: 25.5px;
+
+    @include mq("spsm") {
+      padding-inline: 15px;
+    }
   }
 
   &__logo-link {
@@ -42,7 +46,7 @@
 
   &__nav {
     margin-top: 30px;
-    @include mq("sp") {
+    @include mq("tb") {
       margin-top: 30px;
     }
   }
@@ -57,7 +61,7 @@
     padding: 0;
     list-style: none;
 
-    @include mq(sp) {
+    @include mq(tb) {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 9px $space-md;
@@ -67,7 +71,7 @@
     &--sub {
       margin-top: 12px;
       gap: $space-md $space-lg;
-      @include mq("sp") {
+      @include mq("tb") {
         margin-top: 6px;
       }
 
@@ -80,14 +84,14 @@
         }
       }
 
-      @include mq(sp) {
+      @include mq(tb) {
         gap: $space-md;
       }
     }
   }
   &__item {
     padding-right: 30px;
-    @include mq("sp") {
+    @include mq("tb") {
       padding-right: 0;
     }
   }
@@ -139,8 +143,8 @@
 // ==========================================================================
 .c-page-top {
   position: fixed;
-  right: $space-md;
-  bottom: $space-md;
+  right: 32px;
+  bottom: 37px;
   z-index: $z-index-default;
   display: flex;
   align-items: center;
@@ -161,10 +165,10 @@
   // Figma実測（sp-footer内 size-[48px], left-[312px]/top-[303px] → 右下から約15px）
   @include mq(sp) {
     right: 15px;
-    bottom: 15px;
+    bottom: 22px;
     width: 48px;
     height: 48px;
-    font-size: 2.4rem;
+    font-size: 1.8rem;
   }
 
   &.is-visible {

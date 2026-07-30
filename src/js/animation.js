@@ -2,7 +2,39 @@ document.addEventListener('DOMContentLoaded', function () {
   var STAGGER_STEP = 0.12; // 同一グループ内、1つ後ろの要素ごとに遅らせる秒数
   var STAGGER_MAX  = 0.6;  // 遅延の上限（要素数が多いセクションでも待たせすぎない）
 
-  var targets = Array.prototype.slice.call(document.querySelectorAll('.fade-in-up'));
+  var allFadeEls = Array.prototype.slice.call(document.querySelectorAll('.fade-in-up'));
+  if (!allFadeEls.length) return;
+
+  // data-fade-after を持つ要素は、自身のスクロール交差ではなく
+  // 「指定した要素(id)が表示された何秒後」に表示する連動方式にするため、
+  // 通常のスクロール監視対象(targets)からは除外する。
+  // （画面最下部の要素はページ末尾まで来ても交差率が閾値に届かず、
+  // 　is-visibleが永久に付かないケースがあるための対応）
+  var followEls = allFadeEls.filter(function (el) {
+    return el.hasAttribute('data-fade-after');
+  });
+  var followMap = {};
+  followEls.forEach(function (el) {
+    var triggerId = el.getAttribute('data-fade-after');
+    if (!followMap[triggerId]) followMap[triggerId] = [];
+    followMap[triggerId].push(el);
+  });
+
+  var targets = allFadeEls.filter(function (el) {
+    return !el.hasAttribute('data-fade-after');
+  });
+
+  function revealFollowers(triggerEl) {
+    var followers = followMap[triggerEl.id];
+    if (!followers) return;
+    followers.forEach(function (el) {
+      var delay = parseFloat(el.getAttribute('data-fade-after-delay')) || 0;
+      setTimeout(function () {
+        el.classList.add('is-visible');
+      }, delay * 1000);
+    });
+  }
+
   if (!targets.length) return;
 
   // 同じ親要素を共有する.fade-in-up同士を1つのstaggerグループとみなし、
@@ -30,6 +62,9 @@ document.addEventListener('DOMContentLoaded', function () {
     targets.forEach(function (el) {
       el.classList.add('is-visible');
     });
+    followEls.forEach(function (el) {
+      el.classList.add('is-visible');
+    });
     return;
   }
 
@@ -37,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
     entries.forEach(function (entry) {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('is-visible');
+      revealFollowers(entry.target);
       obs.unobserve(entry.target);
     });
   }, {

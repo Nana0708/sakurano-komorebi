@@ -53,7 +53,7 @@ $breadcrumb_current = $args['breadcrumb'] !== '' ? $args['breadcrumb'] : wp_stri
         <?php else : ?>
           <ol class="c-page-heading__breadcrumb-list">
             <li class="c-page-heading__breadcrumb-item load-fade-in">
-              <a href="<?php echo esc_url(home_url('/')); ?>" class="c-page-heading__breadcrumb-link">TOP</a>
+              <a href="<?php echo esc_url(home_url('/')); ?>" class="c-page-heading__breadcrumb-link">Top</a>
               <i class="fa-solid fa-chevron-right c-page-heading__breadcrumb-icon" aria-hidden="true"></i>
             </li>
             <?php foreach ($args['breadcrumb_trail'] as $p_heading_crumb) : ?>

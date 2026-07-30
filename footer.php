@@ -17,11 +17,11 @@ $l_footer_nav_items[$l_footer_recruit_index] = $l_footer_tmp;
 
     <a href="<?php echo esc_url(home_url('/')); ?>" class="l-footer__logo-link fade-in-up">
       <div class="l-footer__logo">
-        <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/logo.svg')); ?>" alt="<?php bloginfo('name'); ?>" width="240" height="71">
+        <img src="<?php echo esc_url(get_theme_file_uri('src/img/common/logo.svg')); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>" width="240" height="71" loading="lazy">
       </div>
     </a>
 
-    <nav class="l-footer__nav fade-in-up" aria-label="フッターナビゲーション">
+    <nav class="l-footer__nav fade-in-up" id="js-footer-nav" aria-label="フッターナビゲーション">
       <ul class="l-footer__list">
         <?php foreach ($l_footer_nav_items as $i => $item) : ?>
           <li class="l-footer__item">
@@ -45,7 +45,7 @@ $l_footer_nav_items[$l_footer_recruit_index] = $l_footer_tmp;
       </ul>
     </nav>
 
-    <p class="l-footer__copyright fade-in-up"><span class="l-footer__copyright-big">&copy;</span>桜のこもれびキッズランド All Rights Reserved.</p>
+    <p class="l-footer__copyright fade-in-up" data-fade-after="js-footer-nav" data-fade-after-delay="0.3"><span class="l-footer__copyright-big">&copy;</span>桜のこもれびキッズランド All Rights Reserved.</p>
 
   </div>
 </footer>
