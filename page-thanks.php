@@ -21,7 +21,7 @@
 
       <?php
       get_template_part('template-parts/parts-btn', null, array(
-        'text'    => 'TOPにもどる',
+        'text'    => '<span class="uppercase">top</span>にもどる',
         'url'     => home_url('/'),
         'variant' => 'outline',
         'size'    => 'lg',

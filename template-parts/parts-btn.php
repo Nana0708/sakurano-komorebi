@@ -32,7 +32,7 @@ $size_modifier = $args['size'] === 'lg' ? ' c-btn--lg' : '';
 ?>
 
 <a href="<?php echo esc_url($args['url']); ?>" class="c-btn <?php echo esc_attr($modifier . $size_modifier); ?>">
-  <span class="c-btn__text"><?php echo esc_html($args['text']); ?></span>
+  <span class="c-btn__text"><?php echo wp_kses_post($args['text']); ?></span>
   <?php if ($args['icon']) : ?>
     <span class="c-btn__icon" aria-hidden="true">
       <i class="fa-solid fa-chevron-right"></i>

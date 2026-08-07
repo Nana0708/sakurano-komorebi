@@ -48,6 +48,11 @@
       font-size: 1.6rem;
     }
   }
+  .c-letter-card__date {
+    @include mq("sp") {
+      font-size: 1.2rem;
+    }
+  }
 
   &__inner {
     margin-inline: auto;

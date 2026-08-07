@@ -1,9 +1,6 @@
 <?php
 /**
  * 保育園詳細ページ
- * ファイル名: single-nurseries.php
- *
- * @package Kids_Land
  */
 
 if (! defined('ABSPATH')) {

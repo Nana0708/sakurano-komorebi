@@ -1,10 +1,6 @@
 <?php
 /**
  * Newsletter single template.
- * ファイル名: single-newsletter.php
- * 設置場所: wp-content/themes/テーマ名/single-newsletter.php
- *
- * @package Kids_Land
  */
 
 // WordPressを経由しない直接アクセスを防ぐ

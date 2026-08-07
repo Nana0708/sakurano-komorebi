@@ -1,9 +1,6 @@
 <?php
 /**
  * 各園のご紹介 アーカイブテンプレート
- * ファイル名: archive-nurseries.php
- *
- * @package Kids_Land
  */
 
 if (! defined('ABSPATH')) {
@@ -13,65 +10,32 @@ if (! defined('ABSPATH')) {
 get_header();
 
 /* ============================================================
- * ① タブ状態の取得（?tab=type|pref）
+ * ① タブ・絞り込み状態の取得（?tab=type|pref&term=slug）
  * ============================================================ */
-$p_nurseries_tab_query   = isset($_GET['tab']) ? sanitize_title(wp_unslash($_GET['tab'])) : '';
-$p_nurseries_current_tab = in_array($p_nurseries_tab_query, array('type', 'pref'), true) ? $p_nurseries_tab_query : 'type';
+$p_nurseries_filters            = sakurano_komorebi_get_nurseries_filters();
+$p_nurseries_current_tab        = $p_nurseries_filters['tab'];
+$p_nurseries_current_term       = $p_nurseries_filters['term'];
+$p_nurseries_type_terms         = $p_nurseries_filters['type_terms'];
+$p_nurseries_pref_terms         = $p_nurseries_filters['pref_terms'];
+
+$p_nurseries_archive_url = get_post_type_archive_link('nurseries');
+$p_nurseries_archive_url = $p_nurseries_archive_url ? $p_nurseries_archive_url : home_url('/nurseries/');
 
 /* ============================================================
- * ② タクソノミー動的取得
+ * ② 現在のページ番号を取得（pagedとpageの両方を確認）
  * ============================================================ */
-$p_nurseries_type_terms = get_terms(
-    array(
-        'taxonomy'   => 'nursery_type',
-        'hide_empty' => false,
-        'orderby'    => 'term_id',
-        'order'      => 'ASC',
-    )
-);
-if (is_wp_error($p_nurseries_type_terms)) {
-    $p_nurseries_type_terms = array();
-}
-
-$p_nurseries_pref_terms = get_terms(
-    array(
-        'taxonomy'   => 'nursery_pref',
-        'hide_empty' => false,
-        'orderby'    => 'term_id',
-        'order'      => 'ASC',
-    )
-);
-if (is_wp_error($p_nurseries_pref_terms)) {
-    $p_nurseries_pref_terms = array();
-}
-
-// 都道府県タブの初期選択（東京都があれば東京都、なければ先頭ターム）
-$p_nurseries_default_pref_slug = '';
-foreach ($p_nurseries_pref_terms as $p_nurseries_pref_term) {
-    if ('tokyo' === $p_nurseries_pref_term->slug) {
-        $p_nurseries_default_pref_slug = 'tokyo';
-        break;
-    }
-}
-if ('' === $p_nurseries_default_pref_slug && ! empty($p_nurseries_pref_terms)) {
-    $p_nurseries_default_pref_slug = $p_nurseries_pref_terms[0]->slug;
-}
-
-$p_nurseries_default_type_slug = ! empty($p_nurseries_type_terms) ? $p_nurseries_type_terms[0]->slug : '';
+$p_nurseries_paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
 
 /* ============================================================
- * ③ 投稿を全件取得（絞り込み・ページネーションはJS側で行う）
+ * ③ メインクエリを使用
+ * 絞り込み条件・posts_per_page(9件)は functions.php の
+ * pre_get_posts フック（sakurano_komorebi_nurseries_pre_get_posts）で
+ * メインクエリ自体に適用済み。ここで別のWP_Queryを作ると
+ * メインクエリとページ数がズレて2ページ目以降が404になるため、
+ * 必ずグローバルの $wp_query をそのまま使う。
  * ============================================================ */
-$p_nurseries_query = new WP_Query(
-    array(
-        'post_type'           => 'nurseries',
-        'posts_per_page'      => -1,
-        'post_status'         => 'publish',
-        'ignore_sticky_posts' => true,
-        'orderby'             => 'menu_order title',
-        'order'               => 'ASC',
-    )
-);
+global $wp_query;
+$p_nurseries_query = $wp_query;
 
 $p_nurseries_theme_uri = get_template_directory_uri();
 ?>
@@ -112,26 +76,24 @@ $p_nurseries_theme_uri = get_template_directory_uri();
 
             <!-- タブ -->
             <div class="p-nurseries__tabs" role="tablist" aria-label="園の探し方">
-                <button
-                    type="button"
+                <a
+                    href="<?php echo esc_url(add_query_arg('tab', 'type', $p_nurseries_archive_url)); ?>"
                     class="p-nurseries__tab<?php echo 'type' === $p_nurseries_current_tab ? ' is-active' : ''; ?>"
                     role="tab"
                     aria-selected="<?php echo 'type' === $p_nurseries_current_tab ? 'true' : 'false'; ?>"
-                    data-nurseries-tab="type"
                 >
                     <span class="p-nurseries__tab-main">園の種類</span>
                     <span class="p-nurseries__tab-sub">から探す</span>
-                </button>
-                <button
-                    type="button"
+                </a>
+                <a
+                    href="<?php echo esc_url(add_query_arg('tab', 'pref', $p_nurseries_archive_url)); ?>"
                     class="p-nurseries__tab<?php echo 'pref' === $p_nurseries_current_tab ? ' is-active' : ''; ?>"
                     role="tab"
                     aria-selected="<?php echo 'pref' === $p_nurseries_current_tab ? 'true' : 'false'; ?>"
-                    data-nurseries-tab="pref"
                 >
                     <span class="p-nurseries__tab-main">都道府県</span>
                     <span class="p-nurseries__tab-sub">から探す</span>
-                </button>
+                </a>
             </div>
 
             <div class="p-nurseries__panel">
@@ -143,12 +105,10 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                         <?php echo 'type' === $p_nurseries_current_tab ? '' : 'hidden'; ?>
                     >
                         <?php foreach ($p_nurseries_type_terms as $p_nurseries_type_term) : ?>
-                            <button
-                                type="button"
-                                class="p-nurseries__filter-btn<?php echo $p_nurseries_type_term->slug === $p_nurseries_default_type_slug ? ' is-active' : ''; ?>"
-                                data-nurseries-filter="type"
-                                data-value="<?php echo esc_attr($p_nurseries_type_term->slug); ?>"
-                            ><?php echo esc_html($p_nurseries_type_term->name); ?></button>
+                            <a
+                                href="<?php echo esc_url(add_query_arg(array('tab' => 'type', 'term' => $p_nurseries_type_term->slug), $p_nurseries_archive_url)); ?>"
+                                class="p-nurseries__filter-btn<?php echo ('type' === $p_nurseries_current_tab && $p_nurseries_type_term->slug === $p_nurseries_current_term) ? ' is-active' : ''; ?>"
+                            ><?php echo esc_html($p_nurseries_type_term->name); ?></a>
                         <?php endforeach; ?>
                     </div>
                     <div
@@ -157,48 +117,33 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                         <?php echo 'pref' === $p_nurseries_current_tab ? '' : 'hidden'; ?>
                     >
                         <?php foreach ($p_nurseries_pref_terms as $p_nurseries_pref_term) : ?>
-                            <button
-                                type="button"
-                                class="p-nurseries__filter-btn<?php echo $p_nurseries_pref_term->slug === $p_nurseries_default_pref_slug ? ' is-active' : ''; ?>"
-                                data-nurseries-filter="pref"
-                                data-value="<?php echo esc_attr($p_nurseries_pref_term->slug); ?>"
-                            ><?php echo esc_html($p_nurseries_pref_term->name); ?></button>
+                            <a
+                                href="<?php echo esc_url(add_query_arg(array('tab' => 'pref', 'term' => $p_nurseries_pref_term->slug), $p_nurseries_archive_url)); ?>"
+                                class="p-nurseries__filter-btn<?php echo ('pref' === $p_nurseries_current_tab && $p_nurseries_pref_term->slug === $p_nurseries_current_term) ? ' is-active' : ''; ?>"
+                            ><?php echo esc_html($p_nurseries_pref_term->name); ?></a>
                         <?php endforeach; ?>
                     </div>
                 </div>
                 <?php if ($p_nurseries_query->have_posts()) : ?>
                     <!-- カードグリッド -->
-                    <ul class="p-nurseries__grid" data-nurseries-grid>
+                    <ul class="p-nurseries__grid">
                         <?php
                         while ($p_nurseries_query->have_posts()) :
                             $p_nurseries_query->the_post();
                             $p_nurseries_card_type_terms = get_the_terms(get_the_ID(), 'nursery_type');
                             $p_nurseries_card_pref_terms = get_the_terms(get_the_ID(), 'nursery_pref');
-                            $p_nurseries_card_type_slugs = array();
-                            $p_nurseries_card_pref_slugs = array();
                             $p_nurseries_card_type_label = '';
                             $p_nurseries_card_pref_label = '';
+                            $p_nurseries_card_type_modifier = '';
                             if ($p_nurseries_card_type_terms && ! is_wp_error($p_nurseries_card_type_terms)) {
-                                foreach ($p_nurseries_card_type_terms as $p_nurseries_card_type_term) {
-                                    $p_nurseries_card_type_slugs[] = $p_nurseries_card_type_term->slug;
-                                }
-                                $p_nurseries_card_type_label = get_nursery_type_card_badge_label($p_nurseries_card_type_terms[0]);
+                                $p_nurseries_card_type_label    = get_nursery_type_card_badge_label($p_nurseries_card_type_terms[0]);
+                                $p_nurseries_card_type_modifier = ' p-nurseries__card--' . $p_nurseries_card_type_terms[0]->slug;
                             }
                             if ($p_nurseries_card_pref_terms && ! is_wp_error($p_nurseries_card_pref_terms)) {
-                                foreach ($p_nurseries_card_pref_terms as $p_nurseries_card_pref_term) {
-                                    $p_nurseries_card_pref_slugs[] = $p_nurseries_card_pref_term->slug;
-                                }
                                 $p_nurseries_card_pref_label = $p_nurseries_card_pref_terms[0]->name;
                             }
-                            $p_nurseries_card_type_modifier = ! empty($p_nurseries_card_type_slugs)
-                                ? ' p-nurseries__card--' . $p_nurseries_card_type_slugs[0]
-                                : '';
                             ?>
-                            <li
-                                class="p-nurseries__item fade-in-up"
-                                data-type="<?php echo esc_attr(implode(' ', $p_nurseries_card_type_slugs)); ?>"
-                                data-pref="<?php echo esc_attr(implode(' ', $p_nurseries_card_pref_slugs)); ?>"
-                            >
+                            <li class="p-nurseries__item fade-in-up">
                                 <a href="<?php the_permalink(); ?>" class="p-nurseries__card<?php echo esc_attr($p_nurseries_card_type_modifier); ?>">
                                     <div class="p-nurseries__card-thumb">
                                         <?php if (has_post_thumbnail()) : ?>
@@ -241,10 +186,23 @@ $p_nurseries_theme_uri = get_template_directory_uri();
                         wp_reset_postdata();
                         ?>
                     </ul>
-                    <!-- ページネーション（JS生成） -->
-                    <nav class="p-nurseries__pagination" data-nurseries-pagination aria-label="ページネーション"></nav>
-                    <!-- 絞り込み結果0件時のメッセージ（JS側でhidden属性を切り替え） -->
-                    <p class="p-nurseries__empty" data-nurseries-empty hidden>現在、掲載中の園はありません。</p>
+                    <!-- ページネーション -->
+                    <?php
+                    get_template_part(
+                        'template-parts/parts-nurseries-pagination',
+                        null,
+                        array(
+                            'total'       => $p_nurseries_query->max_num_pages,
+                            'current'     => $p_nurseries_paged,
+                            'aria_label'  => 'ページネーション',
+                            'archive_url' => $p_nurseries_archive_url,
+                            'add_args'    => array(
+                                'tab'  => $p_nurseries_current_tab,
+                                'term' => $p_nurseries_current_term,
+                            ),
+                        )
+                    );
+                    ?>
                 <?php else : ?>
                     <p class="p-nurseries__empty">現在、該当する園はありません。</p>
                 <?php endif; ?>

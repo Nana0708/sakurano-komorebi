@@ -164,13 +164,6 @@
     max-width: none;
     aspect-ratio: 315 / 240;
   }
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: rgba($bg-color, 0.2);
-  }
 }
 
 .p-newsletter-single__thumbnail-img {

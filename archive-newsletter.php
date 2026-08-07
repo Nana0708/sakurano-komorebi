@@ -1,10 +1,6 @@
 <?php
 /**
  * Newsletter archive template.
- * ファイル名: archive-newsletter.php
- * 設置場所: wp-content/themes/テーマ名/archive-newsletter.php
- *
- * @package Kids_Land
  */
 
 // WordPressを経由しない直接アクセスを防ぐ
@@ -25,22 +21,14 @@ $paged = max(1, (int) get_query_var('paged'), (int) get_query_var('page'));
 /* ============================================================
  * ① GETパラメータの取得・サニタイズ
  * URLの ?newsletter_prefecture=tokyo のような値を安全に受け取る
+ * （メインクエリ側のpre_get_postsフックと条件を一致させるため、
+ *   functions.php の共通関数を利用する）
  * ============================================================ */
-$prefecture_query = isset($_GET['newsletter_prefecture']) ? wp_unslash($_GET['newsletter_prefecture']) : '';
-$nursery_query    = isset($_GET['newsletter_nursery'])    ? wp_unslash($_GET['newsletter_nursery'])    : '';
-$year_query       = isset($_GET['newsletter_year'])       ? wp_unslash($_GET['newsletter_year'])       : '';
-$month_query      = isset($_GET['newsletter_month'])      ? wp_unslash($_GET['newsletter_month'])      : '';
-
-// 配列が渡された場合（URL改ざん対策）も安全に処理
-$selected_prefecture = is_scalar($prefecture_query) ? sanitize_title((string) $prefecture_query) : '';
-$selected_nursery    = is_scalar($nursery_query)    ? sanitize_title((string) $nursery_query)    : '';
-$selected_year       = is_scalar($year_query)       ? absint($year_query)                        : 0;
-$selected_month      = is_scalar($month_query)      ? absint($month_query)                       : 0;
-
-// 月は1〜12のみ有効。範囲外は0（未選択）にリセット
-if ($selected_month < 1 || $selected_month > 12) {
-    $selected_month = 0;
-}
+$newsletter_filters   = sakurano_komorebi_get_newsletter_filters();
+$selected_prefecture  = $newsletter_filters['prefecture'];
+$selected_nursery     = $newsletter_filters['nursery'];
+$selected_year        = $newsletter_filters['year'];
+$selected_month       = $newsletter_filters['month'];
 
 /* ============================================================
  * ② タクソノミー取得 & tax_query 組み立て
@@ -99,50 +87,16 @@ foreach ($prefecture_terms as $term) {
     $prefecture_slug_by_id[(int) $term->term_id] = $term->slug;
 }
 
-// tax_query（タクソノミー絞り込み条件）を組み立て
-$tax_query = array();
-
-if ($selected_nursery) {
-    // 園が選択されている → その園のみで絞り込み
-    $tax_query[] = array(
-        'taxonomy' => 'newsletter_area',
-        'field'    => 'slug',
-        'terms'    => $selected_nursery,
-    );
-} elseif ($selected_prefecture) {
-    // 都道府県のみ選択されている → 都道府県と子の園をまとめて絞り込み
-    $tax_query[] = array(
-        'taxonomy'         => 'newsletter_area',
-        'field'            => 'slug',
-        'terms'            => $selected_prefecture,
-        'include_children' => true,
-    );
-}
-
 /* ============================================================
- * ③ WP_Query 実行
- * 条件をWordPressに渡して記事を取得する
+ * ③ メインクエリを使用
+ * 絞り込み条件・posts_per_page(9件)は functions.php の
+ * pre_get_posts フック（sakurano_komorebi_newsletter_pre_get_posts）で
+ * メインクエリ自体に適用済み。ここで別のWP_Queryを作ると
+ * メインクエリとページ数がズレて2ページ目以降が404になるため、
+ * 必ずグローバルの $wp_query をそのまま使う。
  * ============================================================ */
-$newsletter_args = array(
-    'post_type'           => 'newsletter',
-    'posts_per_page'      => 9,             // 1ページ9件表示
-    'paged'               => $paged,
-    'post_status'         => 'publish',
-    'ignore_sticky_posts' => true,          // 先頭固定表示を無視
-);
-
-// 条件がある場合のみクエリに追加（空の条件は追加しない）
-if (! empty($tax_query)) {
-    $newsletter_args['tax_query'] = $tax_query;
-}
-if ($selected_year) {
-    $newsletter_args['year'] = $selected_year;
-}
-if ($selected_month) {
-    $newsletter_args['monthnum'] = $selected_month;
-}
-
-$newsletter_query = new WP_Query($newsletter_args);
+global $wp_query;
+$newsletter_query = $wp_query;
 
 /* ============================================================
  * ④ HTML出力
@@ -227,11 +181,6 @@ $newsletter_query = new WP_Query($newsletter_args);
                     <?php while ($newsletter_query->have_posts()) : $newsletter_query->the_post(); ?>
                         <li class="p-newsletter-list__item fade-in-up">
                             <?php
-                            /*
-                             * ご自身のテーマのカードテンプレートに合わせて変更してください。
-                             * template-parts/global/post-card.php が存在しない場合は
-                             * 下のフォールバックHTMLをお使いください。
-                             */
                             if (locate_template('template-parts/global/post-card.php')) :
                                 get_template_part(
                                     'template-parts/global/post-card',
@@ -308,8 +257,6 @@ $newsletter_query = new WP_Query($newsletter_args);
                     )
                 );
                 ?>
-
-                <?php wp_reset_postdata(); // カスタムクエリ後は必ず呼ぶ ?>
 
             <?php else : ?>
                 <p class="p-newsletter__empty">現在、該当するこもれびだよりはありません。</p>

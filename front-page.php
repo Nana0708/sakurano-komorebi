@@ -23,7 +23,7 @@ $fv_latest = new WP_Query(array(
         >
         <img
           src="<?php echo esc_url(get_theme_file_uri('src/img/top/top-fv.webp')); ?>"
-          alt="桜のこもれびキッズランドの子どもたち"
+          alt="子どもがたんぽぽを渡している様子"
           class="fv__photo-img"
           width="1280"
           height="540"

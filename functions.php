@@ -1,15 +1,4 @@
 <?php
-// favicon
-// WP管理画面（サイト基本情報 > サイトアイコン）で設定済みのため無効化。
-// 存在しないimages/favicon.ico・apple-touch-icon.pngへのリンクが404の原因になっていたため。
-// function add_favicon()
-// {
-//     $template_uri = get_template_directory_uri();
-//     echo '<link rel="icon" type="image/x-icon" href="' . $template_uri . '/images/favicon.ico" />' . "\n";
-//     echo '<link rel="apple-touch-icon" href="' . $template_uri . '/images/apple-touch-icon.png" />' . "\n";
-// }
-// add_action('wp_head', 'add_favicon');
-// add_action('admin_head', 'add_favicon'); // WordPress管理画面用
 function theme_setup()
 {
     // アイキャッチ有効化
@@ -51,17 +40,6 @@ function script_init()
         filemtime(get_theme_file_path('src/js/animation.js')),
         true
     );
-
-    // JS（各園のご紹介アーカイブ専用：タブ・フィルター・ページネーション）
-    if (is_post_type_archive('nurseries')) {
-        wp_enqueue_script(
-            'archive-nurseries',
-            get_theme_file_uri('src/js/archive-nurseries.js'),
-            array(),
-            filemtime(get_theme_file_path('src/js/archive-nurseries.js')),
-            true
-        );
-    }
 
     // 保育園詳細ページ専用：園の様子スライダー（Swiper）
     if (is_singular('nurseries')) {
@@ -310,6 +288,89 @@ function register_newsletter_post_type()
 }
 add_action('init', 'register_newsletter_post_type');
 
+/**
+ * こもれびだより一覧のGETパラメータ（都道府県・園・年・月）を
+ * 安全な値に変換し、tax_query組み立てに使う形でまとめて返す。
+ * archive-newsletter.php とメインクエリ側(pre_get_posts)の両方から呼び、
+ * 絞り込み条件を必ず一致させる（ズレるとページネーションが404になるため）。
+ */
+function sakurano_komorebi_get_newsletter_filters()
+{
+    $prefecture_query = isset($_GET['newsletter_prefecture']) ? wp_unslash($_GET['newsletter_prefecture']) : '';
+    $nursery_query    = isset($_GET['newsletter_nursery'])    ? wp_unslash($_GET['newsletter_nursery'])    : '';
+    $year_query       = isset($_GET['newsletter_year'])       ? wp_unslash($_GET['newsletter_year'])       : '';
+    $month_query      = isset($_GET['newsletter_month'])      ? wp_unslash($_GET['newsletter_month'])      : '';
+
+    $prefecture = is_scalar($prefecture_query) ? sanitize_title((string) $prefecture_query) : '';
+    $nursery    = is_scalar($nursery_query)    ? sanitize_title((string) $nursery_query)    : '';
+    $year       = is_scalar($year_query)       ? absint($year_query)                        : 0;
+    $month      = is_scalar($month_query)      ? absint($month_query)                       : 0;
+
+    if ($month < 1 || $month > 12) {
+        $month = 0;
+    }
+
+    $tax_query = array();
+    if ($nursery) {
+        $tax_query[] = array(
+            'taxonomy' => 'newsletter_area',
+            'field'    => 'slug',
+            'terms'    => $nursery,
+        );
+    } elseif ($prefecture) {
+        $tax_query[] = array(
+            'taxonomy'         => 'newsletter_area',
+            'field'            => 'slug',
+            'terms'            => $prefecture,
+            'include_children' => true,
+        );
+    }
+
+    return array(
+        'prefecture' => $prefecture,
+        'nursery'    => $nursery,
+        'year'       => $year,
+        'month'      => $month,
+        'tax_query'  => $tax_query,
+    );
+}
+
+/**
+ * こもれびだよりアーカイブのメインクエリに、テンプレートと同じ
+ * posts_per_page・絞り込み条件を適用する。
+ *
+ * archive-newsletter.php内で別途 posts_per_page=9 のWP_Queryを作ると、
+ * メインクエリ（デフォルトのposts_per_page設定）とページ数の計算がズレて、
+ * WordPress本体が2ページ目以降を404と判定してしまう。
+ * メインクエリ自体に同じ条件を適用することでこのズレを防ぐ。
+ */
+function sakurano_komorebi_newsletter_pre_get_posts($query)
+{
+    if (is_admin() || ! $query->is_main_query()) {
+        return;
+    }
+
+    if (! $query->is_post_type_archive('newsletter')) {
+        return;
+    }
+
+    $filters = sakurano_komorebi_get_newsletter_filters();
+
+    $query->set('posts_per_page', 9);
+    $query->set('ignore_sticky_posts', true);
+
+    if (! empty($filters['tax_query'])) {
+        $query->set('tax_query', $filters['tax_query']);
+    }
+    if ($filters['year']) {
+        $query->set('year', $filters['year']);
+    }
+    if ($filters['month']) {
+        $query->set('monthnum', $filters['month']);
+    }
+}
+add_action('pre_get_posts', 'sakurano_komorebi_newsletter_pre_get_posts');
+
 
 /* ----------------------------------------
  * 保育園一覧（nurseries）
@@ -400,6 +461,116 @@ function register_nurseries_taxonomies()
 add_action('init', 'register_nurseries_taxonomies');
 
 /**
+ * 各園のご紹介一覧のGETパラメータ（tab・term）を安全な値に変換し、
+ * タブ・絞り込みの選択状態とtax_query組み立てに使う形でまとめて返す。
+ * archive-nurseries.php とメインクエリ側(pre_get_posts)の両方から呼び、
+ * 絞り込み条件を必ず一致させる（ズレるとページネーションが404になるため）。
+ */
+function sakurano_komorebi_get_nurseries_filters()
+{
+    $type_terms = get_terms(
+        array(
+            'taxonomy'   => 'nursery_type',
+            'hide_empty' => false,
+            'orderby'    => 'term_id',
+            'order'      => 'ASC',
+        )
+    );
+    if (is_wp_error($type_terms)) {
+        $type_terms = array();
+    }
+
+    $pref_terms = get_terms(
+        array(
+            'taxonomy'   => 'nursery_pref',
+            'hide_empty' => false,
+            'orderby'    => 'term_id',
+            'order'      => 'ASC',
+        )
+    );
+    if (is_wp_error($pref_terms)) {
+        $pref_terms = array();
+    }
+
+    // 都道府県タブの初期選択（東京都があれば東京都、なければ先頭ターム）
+    $default_pref_slug = '';
+    foreach ($pref_terms as $pref_term) {
+        if ('tokyo' === $pref_term->slug) {
+            $default_pref_slug = 'tokyo';
+            break;
+        }
+    }
+    if ('' === $default_pref_slug && ! empty($pref_terms)) {
+        $default_pref_slug = $pref_terms[0]->slug;
+    }
+
+    $default_type_slug = ! empty($type_terms) ? $type_terms[0]->slug : '';
+
+    $tab_query = isset($_GET['tab']) ? sanitize_title(wp_unslash($_GET['tab'])) : '';
+    $tab       = in_array($tab_query, array('type', 'pref'), true) ? $tab_query : 'type';
+
+    $taxonomy     = 'pref' === $tab ? 'nursery_pref' : 'nursery_type';
+    $active_terms = 'pref' === $tab ? $pref_terms : $type_terms;
+    $default_slug = 'pref' === $tab ? $default_pref_slug : $default_type_slug;
+
+    $term_query = isset($_GET['term']) ? sanitize_title(wp_unslash($_GET['term'])) : '';
+    $term_slugs = wp_list_pluck($active_terms, 'slug');
+    $term       = in_array($term_query, $term_slugs, true) ? $term_query : $default_slug;
+
+    $tax_query = array();
+    if ($term) {
+        $tax_query[] = array(
+            'taxonomy' => $taxonomy,
+            'field'    => 'slug',
+            'terms'    => $term,
+        );
+    }
+
+    return array(
+        'tab'               => $tab,
+        'term'              => $term,
+        'taxonomy'          => $taxonomy,
+        'tax_query'         => $tax_query,
+        'type_terms'        => $type_terms,
+        'pref_terms'        => $pref_terms,
+        'default_type_slug' => $default_type_slug,
+        'default_pref_slug' => $default_pref_slug,
+    );
+}
+
+/**
+ * 各園のご紹介アーカイブのメインクエリに、テンプレートと同じ
+ * posts_per_page・並び順・絞り込み条件を適用する。
+ *
+ * archive-nurseries.php内で別途 posts_per_page=-1 のWP_Queryを作ると、
+ * メインクエリ（デフォルトのposts_per_page設定）とページ数の計算がズレて、
+ * WordPress本体が2ページ目以降を404と判定してしまう。
+ * メインクエリ自体に同じ条件を適用することでこのズレを防ぐ。
+ */
+function sakurano_komorebi_nurseries_pre_get_posts($query)
+{
+    if (is_admin() || ! $query->is_main_query()) {
+        return;
+    }
+
+    if (! $query->is_post_type_archive('nurseries')) {
+        return;
+    }
+
+    $filters = sakurano_komorebi_get_nurseries_filters();
+
+    $query->set('posts_per_page', 9);
+    $query->set('ignore_sticky_posts', true);
+    $query->set('orderby', 'menu_order title');
+    $query->set('order', 'ASC');
+
+    if (! empty($filters['tax_query'])) {
+        $query->set('tax_query', $filters['tax_query']);
+    }
+}
+add_action('pre_get_posts', 'sakurano_komorebi_nurseries_pre_get_posts');
+
+/**
  * 園の種類（nursery_type）カードバッジ表示用ラベルの取得
  * タブ／絞り込みボタンはタクソノミーの term name をそのまま使用するため対象外。
  * カードバッジのみ表記を変えたい場合はここにマッピングを追加する。
@@ -442,3 +613,14 @@ function change_post_object_label()
     $labels->all_items = 'お知らせ一覧';
 }
 add_action('init', 'change_post_object_label');
+
+
+// 新規投稿でカテゴリー未設定の場合、デフォルトを「お知らせ」（news）カテゴリーにする
+function set_default_post_category_to_news()
+{
+    $news_category = get_category_by_slug('news');
+    if ($news_category && (int) get_option('default_category') !== (int) $news_category->term_id) {
+        update_option('default_category', $news_category->term_id);
+    }
+}
+add_action('init', 'set_default_post_category_to_news');

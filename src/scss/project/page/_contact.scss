@@ -11,7 +11,7 @@
     }
   }
   margin-top: 120px; // Figma実測：page-heading下端からリード文上端までの余白
-  padding-bottom: 120px; // フッターまでの余白（暫定値）
+  padding-bottom: 120px; // フッターまでの余白
 
   @include mq(sp) {
     margin-top: 83px; // Figma実測（SP）

@@ -24,8 +24,12 @@
     $p_info_current_cat = '';
   }
 
-  // ページネーション（?paged=2 等）
-  $p_info_paged = isset($_GET['paged']) ? max(1, (int) $_GET['paged']) : 1;
+  // ページネーション（?ppage=2 等）
+  // ※クエリ名は "paged" にすると、WordPressのredirect_canonicalによって
+  //   固定ページの子ページ形式（/info/page/2/）へ自動的に書き換えられ、
+  //   実際にはページ分割されていない固定ページのため404になってしまう。
+  //   そのため独自のクエリ名（ppage）を使用する。
+  $p_info_paged = isset($_GET['ppage']) ? max(1, (int) $_GET['ppage']) : 1;
 
   $p_info_query_args = array(
     'post_type'      => 'post',
@@ -45,7 +49,7 @@
       <ul class="p-info__tab-list" role="tablist" aria-label="お知らせカテゴリー">
         <li class="p-info__tab-item" role="presentation">
           <a
-            href="<?php echo esc_url(remove_query_arg(array('cat', 'paged'))); ?>"
+            href="<?php echo esc_url(remove_query_arg(array('cat', 'ppage'))); ?>"
             class="p-info__tab<?php echo $p_info_current_cat === '' ? ' is-active' : ''; ?>"
             role="tab"
             aria-selected="<?php echo $p_info_current_cat === '' ? 'true' : 'false'; ?>"
@@ -54,7 +58,7 @@
         <?php foreach ($p_info_categories as $p_info_cat_slug => $p_info_cat_label) : ?>
           <li class="p-info__tab-item" role="presentation">
             <a
-              href="<?php echo esc_url(add_query_arg('cat', $p_info_cat_slug, remove_query_arg(array('cat', 'paged')))); ?>"
+              href="<?php echo esc_url(add_query_arg('cat', $p_info_cat_slug, remove_query_arg(array('cat', 'ppage')))); ?>"
               class="p-info__tab<?php echo $p_info_current_cat === $p_info_cat_slug ? ' is-active' : ''; ?>"
               role="tab"
               aria-selected="<?php echo $p_info_current_cat === $p_info_cat_slug ? 'true' : 'false'; ?>"
@@ -75,13 +79,13 @@
 
           <?php
           $p_info_pagination_links = paginate_links(array(
-            'base'      => add_query_arg('paged', '%#%'),
+            'base'      => add_query_arg('ppage', '%#%'),
             'format'    => '',
             'total'     => max(1, (int) $p_info_query->max_num_pages),
             'current'   => $p_info_paged,
             'mid_size'  => 1,
             'prev_next' => true,
-            'prev_text' => '',
+            'prev_text' => '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>',
             'next_text' => '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>',
             'type'      => 'array',
           ));
@@ -91,13 +95,12 @@
               <ul class="p-info__pagination-list">
                 <?php foreach ($p_info_pagination_links as $p_info_pagination_link) : ?>
                   <?php
-                  // prevは今回のデザインに無いため出力しない
-                  if (strpos($p_info_pagination_link, 'prev') !== false) {
-                    continue;
-                  }
                   $p_info_btn_class = 'p-info__pagination-btn';
                   if (strpos($p_info_pagination_link, 'current') !== false) {
                     $p_info_btn_class .= ' is-active';
+                  }
+                  if (strpos($p_info_pagination_link, 'prev') !== false) {
+                    $p_info_btn_class .= ' p-info__pagination-btn--prev';
                   }
                   if (strpos($p_info_pagination_link, 'next') !== false) {
                     $p_info_btn_class .= ' p-info__pagination-btn--next';

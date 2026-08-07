@@ -3,11 +3,12 @@
 $bp: (
   pc: "screen and (min-width: 1024px)",
   tb: "screen and (max-width: 1023px)",
-  nav: "screen and (max-width: 1200px)", // header: ハンバbureーガーメニューへの切り替え専用
+  nav: "screen and (max-width: 1200px)",
+  // header: ハンバーガーメニューへの切り替え専用
   sp: "screen and (max-width: 768px)",
   "576": "screen and (max-width: 576px)",
   spmd: "screen and (max-width: 375px)",
-  spsm: "screen and (max-width: 365px)"
+  spsm: "screen and (max-width: 365px)",
 );
 
 @mixin mq($breakpoint) {
@@ -24,17 +25,10 @@ $bp: (
   }
 }
 
-@mixin flex(
-  $jc: center,
-  $ai: center,
-  $dir: row,
-  $wrap: nowrap
-) {
+@mixin flex($jc: center, $ai: center, $dir: row, $wrap: nowrap) {
   display: flex;
   flex-direction: $dir;
   flex-wrap: $wrap;
   justify-content: $jc;
   align-items: $ai;
 }
-
-

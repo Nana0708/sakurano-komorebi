@@ -264,7 +264,6 @@
   }
 
   // SPでは「郵便番号」等の行もラベル→inputの縦積みに変わる
-  // （お問い合わせページのFigma実測に準拠。採用ページ側は別途要確認）
   &__row {
     display: flex;
     align-items: center;
@@ -537,7 +536,6 @@
     .wpcf7-list-item-label {
       display: flex;
       align-items: center;
-      // gap: 12px;
 
       @include mq(tb) {
         flex-direction: column;

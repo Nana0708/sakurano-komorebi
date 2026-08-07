@@ -4,6 +4,10 @@
 // ==========================================================================
 // p-info お知らせ一覧
 // ==========================================================================
+// カード（.p-info__item）間の余白。&__listのgapと、stretched linkのクリック領域を
+// 隙間の中間まで拡張する際（&__title-link::afterのinset）の両方で使うため変数化。
+$p-info-list-gap: 3.2rem;
+
 .p-info {
   padding-top: 125px; // page-heading下端からの余白（Figma実測）
   padding-bottom: 123px;
@@ -57,7 +61,10 @@
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      opacity 0.3s ease;
 
     @include hover {
       opacity: 0.7;
@@ -82,7 +89,7 @@
   &__list {
     display: flex;
     flex-direction: column;
-    gap: 3.2rem;
+    gap: $p-info-list-gap;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -256,10 +263,12 @@
     text-decoration: none;
 
     // カード全体をクリック可能にする（stretched link）。ホバー時の見た目は.p-info__item側で一括制御
+    // 上下はさらにカード間の隙間（gap）の中間まではみ出させ、隙間部分もクリック可能にする。
+    // 隣接カードの拡張領域と隙間の中間でちょうど接するため、クリック領域が重ならない。
     &::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: calc(#{$p-info-list-gap} * -0.5) 0;
     }
   }
 
@@ -339,6 +348,15 @@
     &.is-active {
       background-color: $border-color;
       color: $bg-color;
+    }
+
+    &--prev {
+      font-size: 1.4rem;
+
+      &.is-disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
     }
 
     &--next {
